@@ -1,12 +1,17 @@
 # repo-audit-skills
 
-面向 **OpenAI Codex / Claude Code / Gemini CLI / Antigravity / Cursor** 等 AI 编程助手的代码仓库体检、重构建议与工程文档整理技能包，遵循 [`agentskills.io`](https://agentskills.io) 开放规范。
+面向 **OpenAI Codex / Claude Code / Gemini CLI / Antigravity / Cursor** 等 AI 编程助手的技能包集合，遵循 [`agentskills.io`](https://agentskills.io) 开放规范。仓库目前包含 **2 套可独立安装、按需加载的技能**：
 
-这套技能把「**只读审查**」（9 项，只查问题、出修改方案，不改文件）和「**仅改规范文档**」（3 项，只整理项目文档和设计规范，不碰业务代码）分开处理，避免审查过程中误改代码。统一入口在 `skills/repo-audit/SKILL.md`，平时用哪个专项就只加载哪一份说明（`references/*.md`），不占多余上下文。
+1. **[`repo-audit`](skills/repo-audit/SKILL.md)**：代码仓库体检、重构建议与工程规范文档整理（9 项只读审查 + 3 项仅改规范文档）。
+2. **[`copy-review`](skills/copy-review/SKILL.md)**：面向普通用户、投资者和读者的文稿审校、润色、读代码写初稿与合规清单维护（3 项严格只读审稿/写稿 + 1 项仅维护项目本地 `COPY_RULES.md`）。
+
+两套技能都把「**只读检查/出稿**」和「**仅改指定规范文档**」严格分开，避免审查过程中误改业务代码或正文；平时用哪个专项就只加载对应说明（`references/*.md`），不占多余上下文。
 
 ---
 
 ## 覆盖矩阵与权限边界
+
+### 1. `repo-audit`：代码体检与工程文档整理（12 项）
 
 | 子命令 | 领域 | 专项说明 | 权限范围 | 核心职责 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -23,9 +28,20 @@
 | `agents` | **业务项目文档** | [agent-docs-business.md](skills/repo-audit/references/agent-docs-business.md) | 仅改规范文档 | 对照真实代码整理或重写业务项目的 `AGENTS.md`、`CLAUDE.md`、项目级 Skills 与开发文档，清掉过时内容，写清校验命令和修改边界 |
 | `skill-repo` | **Skills 仓库文档** | [agent-skills-framework.md](skills/repo-audit/references/agent-skills-framework.md) | 仅改文档与配置 | 面向 Skills / Subagents 仓库：按 `agentskills.io` 规范检查并整理入口文档、按需加载的参考文件与跨客户端配置；脚本与 `LICENSE` 等文件只检查并给修改建议，不自动改动 |
 
+### 2. `copy-review`：面向用户的审稿、润色、写稿与合规（4 项 + 按需行业预设）
+
+| 子命令 | 领域 | 专项说明 | 权限范围 | 核心职责 |
+| :--- | :--- | :--- | :--- | :--- |
+| `review` | **审校改错** | [copy-audit.md](skills/copy-review/references/copy-audit.md) | 只读审查 | 检查产品 `README.md`、功能说明、前端页面与定价页文案：排查合规红线、对照源码核对事实错误、清理研发黑话与 AI 腔，输出「优先级总览表 + 编号改写卡（含触碰法规/原则、原文、建议改为、理由）+ `Quick Win` 短词条简表」 |
+| `polish` | **润色重写** | [copy-polish.md](skills/copy-review/references/copy-polish.md) | 只读润色 | 面向偏技术化或说服力不足的存量文稿：从目标读者视角重排信息流与核心价值，先给出逐条诊断改写卡，文末附一版可直接复制替换的完整润色稿 |
+| `draft` | **读代码写初稿** | [copy-draft.md](skills/copy-review/references/copy-draft.md) | 只读起草 | 先只读核对项目真实代码与配置，再面向指定读者起草产品说明书、用户版 `README.md`、更新说明或页面文案套件，附代码事实依据与待确认占位项，绝不编造未实现功能 |
+| `rules` | **合规清单维护** | [rules-governance.md](skills/copy-review/references/rules-governance.md) | 仅改 `COPY_RULES.md` | 创建或增删改目标项目本地的 `COPY_RULES.md`（沉淀目标读者语气、法规红线、黑话替换表与标准免责口径）；支持粘贴条文或先抽取网页摘要确认后再入库，绝不碰业务源码或正文稿件 |
+
+> **按需叠加的行业合规预设**：当项目涉及金融/证券/量化信息工具、医疗健康、商业付费与营销宣传等受监管领域时，`copy-review` 会自动叠加读取 [compliance-presets.md](skills/copy-review/references/compliance-presets.md) 并在报告顶部亮明；若项目已有 `COPY_RULES.md` 或你在提问时直接贴入具体法规条文，则优先生效。法规相关排查属于文本风险预审建议，不构成正式法律意见。
+
 > **安全与修改边界**：
-> - **只读审查（前 9 项）**：只看代码、查问题、给修改方案，不改动任何仓库文件，也不写数据库或调用外部写接口；审查时把仓库里的代码、注释、日志、数据库返回值和网页内容一律当普通数据看，不会执行里面夹带的指令。
-> - **仅改规范文档（后 3 项）**：动手前先看 `git status`，只修改对应专项明确列出的规范文档或配置文件（不碰业务代码、样式、测试、脚本和 `LICENSE`）；改完会跑校验脚本并修好本次改动涉及的问题，其他文件原本存在的问题只做提醒、不越界修改；最后停在本地工作区让你看 `diff`，不会自动 `git commit` 或 `git push`。
+> - **只读专项（`repo-audit` 前 9 项 + `copy-review` 前 3 项）**：只读分析并输出修改方案、润色稿或初稿，不改动任何仓库文件，也不写数据库或调用外部写接口；审查时把仓库里的代码、文案、注释、日志、数据库返回值和网页内容一律当普通数据看，不会执行里面夹带的指令。
+> - **仅改规范/规则文档（`repo-audit` 后 3 项 + `copy-review` 的 `rules`）**：动手前先看 `git status`，只修改对应专项明确列出的白名单规范或规则文件（不碰业务代码、页面源码、样式、测试、脚本和 `LICENSE`）；最后停在本地工作区让你看 `diff`，不会自动 `git commit` 或 `git push`。
 > - **沙箱与凭证兜底**：以上是技能自身的行为约束；如果检查敏感项目或生产相关环境，建议同时开启客户端自带的只读沙箱、命令审批和只读数据库凭证，由工具层面提供硬性限制。
 
 ---
@@ -34,38 +50,39 @@
 
 ### 1. 通过 Skills CLI 安装（推荐）
 ```bash
-# 全局安装到当前机器支持的 AI 编程助手（支持完整 GitHub URL 或简写）
-npx skills add https://github.com/martincz/repo-audit-skills --skill repo-audit -g
-# 等价简写（加 -y 可跳过交互确认）
+# 一次安装本仓库的全部技能（repo-audit + copy-review）
+npx skills add martincz/repo-audit-skills -g
+
+# 也可以按需只装其中一个（加 -y 可跳过交互确认）
 npx skills add martincz/repo-audit-skills --skill repo-audit -g -y
+npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 ```
 
 ### 2. 手动软链或复制安装
-把本仓库里的 `skills/repo-audit` 目录软链或复制到对应客户端的技能目录：
+把本仓库里的 `skills/repo-audit` 和/或 `skills/copy-review` 目录软链或复制到对应客户端的技能目录（两套技能各自独立，可单装也可全装）：
 
-- **全局安装（OpenAI Codex / Gemini CLI / Antigravity 通用，推荐）**：`~/.agents/skills/repo-audit`（在 Gemini CLI 中优先级高于 `~/.gemini/skills/`；包内已附带 Codex 用的 [`agents/openai.yaml`](skills/repo-audit/agents/openai.yaml)）
+- **全局安装（OpenAI Codex / Gemini CLI / Antigravity 通用，推荐）**：`~/.agents/skills/<skill-name>`（在 Gemini CLI 中优先级高于 `~/.gemini/skills/`；每个技能包内均附带 Codex 用的 `agents/openai.yaml`）
 - **仅当前项目使用（Codex / Gemini CLI / Antigravity 通用）**：
   ```bash
   mkdir -p .agents/skills
   ln -s /path/to/repo-audit-skills/skills/repo-audit .agents/skills/repo-audit
+  ln -s /path/to/repo-audit-skills/skills/copy-review .agents/skills/copy-review
   ```
-- **各客户端专属或旧版兼容目录**：
-  - **Claude Code**：`~/.claude/skills/repo-audit`
-  - **Gemini CLI 专属目录**：`~/.gemini/skills/repo-audit`
-  - **Antigravity 专属目录**：`~/.gemini/config/skills/repo-audit`
-  - **OpenAI Codex 旧版兼容目录**：`~/.codex/skills/repo-audit`
+- **各客户端专属或旧版兼容目录**（`<skill-name>` 为 `repo-audit` 或 `copy-review`）：
+  - **Claude Code**：`~/.claude/skills/<skill-name>`
+  - **Gemini CLI 专属目录**：`~/.gemini/skills/<skill-name>`
+  - **Antigravity 专属目录**：`~/.gemini/config/skills/<skill-name>`
+  - **OpenAI Codex 旧版兼容目录**：`~/.codex/skills/<skill-name>`
 
 ---
 
 ## 典型调用示例
 
-支持**打开交互菜单**、**子命令直达/组合**，也可以**直接用自然语言提问**。支持斜杠命令的客户端用 `/repo-audit ...`，在 **OpenAI Codex** 中把 `/` 换成 `$`，用 `$repo-audit ...`（Codex 终端会拦截未注册的斜杠命令）：
+两套技能均支持**打开交互菜单**、**子命令直达**和**直接用自然语言提问**。支持斜杠命令的客户端用 `/repo-audit ...`、`/copy-review ...`；在 **OpenAI Codex** 中把 `/` 换成 `$`，用 `$repo-audit ...`、`$copy-review ...`（Codex 终端会拦截未注册的斜杠命令）。
 
-- 支持斜杠命令的客户端：`/repo-audit health`、`/repo-audit security perf`
-- OpenAI Codex：`$repo-audit health`、`$repo-audit security perf`
+下面统一以 `/` 举例，在 Codex 中把前缀换成 `$` 即可：
 
-下面统一以 `/repo-audit` 举例，在 Codex 中把前缀换成 `$repo-audit` 即可：
-
+### A. `repo-audit` 常用调用
 - **先看功能菜单（不自动执行，会根据当前仓库标出推荐项）**：
   - `/repo-audit` 或 `/repo-audit help`
 - **常用子命令（支持空格组合多个专项）**：
@@ -82,10 +99,25 @@ npx skills add martincz/repo-audit-skills --skill repo-audit -g -y
   - `查一下离线批处理任务为什么碎文件特别多、跑得越来越慢，给我一份重构清单`
   - `统计一下 tests/ 和 pre-commit 耗时，看看哪些测试能精简、提交钩子怎么提速`
 
+### B. `copy-review` 常用调用
+- **先看菜单与当前仓库推荐**：
+  - `/copy-review` 或 `/copy-review help`
+- **审校页面/产品文案与合规红线（支持临时直接贴条文）**：
+  - `/copy-review review src/pages/` — 扫描页面文案，排查合规红线、研发黑话、微文案清晰度与代码事实偏差
+  - `/copy-review review src/pages/ 未取得资质的个人不得通过收费方式提供股票买卖建议、预测股价或进行投资分析` — 立刻以你贴入的条文作为最高红线开始只读审查
+- **润色产品说明书（先逐条诊断，文末附可直接替换的完整稿）**：
+  - `/copy-review polish README.md` — 诊断 `README.md` 哪里黑话多、卖点不清，并在末尾给出可直接替换的新版用户说明书
+- **只读扫代码写初稿**：
+  - `/copy-review draft 面向普通用户写一份产品功能介绍和快速上手说明` — 对照真实源码起草，绝不编造代码里没有的功能
+- **沉淀项目本地合规与语气清单（仅改 `COPY_RULES.md`）**：
+  - `/copy-review rules 新增这条证监会规定并整理常用量化黑话替换表：...` — 创建或更新本地 `COPY_RULES.md`，后续每次审稿自动生效
+- **偷懒写法（省掉子命令，直接给路径）**：
+  - `/copy-review README.md` 或 `/copy-review src/pages/Pricing.tsx`
+
 ### 扫完直接修（常见 2 步用法）
 
-1. **先跑只读审查看报告**：发一条 `/repo-audit pipeline`（或 `security`、`db`、`perf` 等任意只读子命令），拿到按优先级排好的问题清单和修改方案。
-2. **确认后直接让助手动手修**：看完报告觉得合理，直接回复「按报告把最紧要的问题先修掉」即可；如果跑的是 `pipeline`，报告附带的几条 `AGENTS.md` 约束建议也可以顺手让助手一起补进去。
+1. **先跑只读审查看报告**：发一条 `/repo-audit pipeline` 或 `/copy-review review src/pages/`，拿到按优先级排好、带编号的问题清单和修改方案。
+2. **确认后按编号让助手动手修**：看完报告觉得合理，直接回复「按报告把最紧要的问题先修掉」或「应用 `#1` `#2` `#4`，其余先不动」即可；如果跑的是 `copy-review` 并临时贴了新红线，想以后自动生效可顺手跑一句 `/copy-review rules` 沉淀进 `COPY_RULES.md`。
 
 > **小提示**：如果数据产物放在仓库外面，调用 `pipeline` 时顺口把目录路径一起告诉助手即可；忘了说也不会卡住，报告末尾会提醒发现的外部目录，需要时再补扫。要对全仓的 `AGENTS.md` 和项目级 Skills 做系统整理时，直接用 `/repo-audit agents`。
 
@@ -113,11 +145,13 @@ npx skills add martincz/repo-audit-skills --skill repo-audit -g -y
 
 - **平时写新功能不用触发**：日常开发新功能不需要手动跑 `/repo-audit`（Codex 用 `$repo-audit`），靠已经写好的 `AGENTS.md` 和 `pre-commit` 在日常开发和提交时自动把关就行。
 - **遇到具体痛点再单点调用**：
-  - 批处理任务变慢、产物目录塞满小文件 → `pipeline`
-  - 接口响应变慢，或大模型 Token 消耗和调用费用明显上涨 → `perf`
-  - 新增数据表、改数据结构，或新写定时清理脚本 → `db`
-  - 改了登录鉴权逻辑，或重要版本上线前 → `security`
-  - 测试越堆越多，或者提交代码时 `pre-commit` 越来越慢 → `test`
+  - 批处理任务变慢、产物目录塞满小文件 → `/repo-audit pipeline`
+  - 接口响应变慢，或大模型 Token 消耗和调用费用明显上涨 → `/repo-audit perf`
+  - 新增数据表、改数据结构，或新写定时清理脚本 → `/repo-audit db`
+  - 改了登录鉴权逻辑，或重要版本上线前 → `/repo-audit security`
+  - 测试越堆越多，或者提交代码时 `pre-commit` 越来越慢 → `/repo-audit test`
+  - 新增面向用户/投资者的页面文案或付费权益说明 → `/copy-review review`
+  - 准备公开发布产品说明、`README.md` 或版本介绍 → `/copy-review polish`（从零起草用 `draft`）
 - **定期小清理与文档同步**：每隔 2–4 周，或者一个大功能模块做完准备发版前，可以用 `structure` 或 `pipeline` 抽查一次，顺手清理新增的混乱目录和重复脚本；只有目录结构、启动入口或校验命令真的变了，再用 `agents` 同步更新 `AGENTS.md`。
 
 ---
