@@ -61,10 +61,12 @@ GOVERNANCE_DOC_NAMES = {
     "GEMINI.md",
     "PRODUCT.md",
     "DESIGN.md",
+    "COPY_RULES.md",
     "README.md",
     "SKILL.md",
     ".impeccable.md",
 }
+LOCALIZED_README_RE = re.compile(r"^README\.[A-Za-z0-9_-]+\.md$")
 SKIP_DIRS = {
     ".git",
     ".serena",
@@ -1800,7 +1802,10 @@ def run_validation(root: pathlib.Path) -> dict[str, Any]:
         if path.suffix.lower() == ".md":
             in_skill_dir = any(_is_within(path, skill_dir) for skill_dir in skill_dirs)
             in_rel_skills = "skills" in rel.parts
-            if path.name in GOVERNANCE_DOC_NAMES or in_skill_dir or in_rel_skills:
+            is_governance_doc = path.name in GOVERNANCE_DOC_NAMES or bool(
+                LOCALIZED_README_RE.match(path.name)
+            )
+            if is_governance_doc or in_skill_dir or in_rel_skills:
                 checked_docs.append(str(rel))
                 if path not in unreadable_skills:
                     refs_dir = _find_enclosing_refs_dir(path, skill_dirs)
