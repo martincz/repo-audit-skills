@@ -1,0 +1,7 @@
+interface:
+  display_name: "Copy Review & Editorial Audit"
+  short_description: "User-facing copy review, polishing, drafting & compliance"
+  default_prompt: "Use $copy-review to review, polish, or draft user-facing copy, check compliance, or manage COPY_RULES.md."
+
+policy:
+  allow_implicit_invocation: true
