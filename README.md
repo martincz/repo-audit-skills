@@ -17,7 +17,7 @@
 | `ui` | **前端审计** | [frontend-ui-audit.md](skills/repo-audit/references/frontend-ui-audit.md) | `Mode R` 只读 | 对照 `PRODUCT.md` / `DESIGN.json` / `DESIGN.md` 与客观版式准则，排查视觉权重倒挂、卡片套卡片、Token 硬编码绕过、换肤成本、响应式与 CLS |
 | `db` | **数据库治理** | [database-audit.md](skills/repo-audit/references/database-audit.md) | `Mode R` 只读 | 高频 SQL/联合索引/长事务/写入幂等审计 + 全量持久化资产孤儿反查、多环境门控与 `Retention ≥ Lookback` 对账 |
 | `perf` | **应用层性能** | [app-performance.md](skills/repo-audit/references/app-performance.md) | `Mode R` 只读 | 外部 I/O 批量化、事件循环同步阻塞、单链重复拉取、热路径算法/流式处理，以及重试风暴、LLM 缓存命中与推理成本优化 |
-| `pipeline` | **批处理与产物管线** | [pipeline-efficiency.md](skills/repo-audit/references/pipeline-efficiency.md) | `Mode R` 只读 | 针对数据构建、批量导出、离线计算与评估作业：排查小文件碎片、清单膨胀、重复校验与拷贝、逐文件刷盘、计算与落盘耦合、快路径退化及运行脚本闭包，输出可复验重构蓝图 |
+| `pipeline` | **批处理与产物管线** | [pipeline-efficiency.md](skills/repo-audit/references/pipeline-efficiency.md) | `Mode R` 只读 | 针对数据构建、批量导出、离线计算与评估作业：排查小文件碎片、清单膨胀、重复校验与拷贝、逐文件刷盘、计算与落盘耦合、快路径退化及运行脚本闭包，输出可复验重构蓝图与可直接落地的 `AGENTS.md` 极简护栏草案 |
 | `test` | **测试与门禁** | [test-and-gates.md](skills/repo-audit/references/test-and-gates.md) | `Mode R` 只读 | 实测耗时采样、清理 4 类 AI 膨胀测试与真 `sleep`、识别高危路径测试缺口、设计秒级增量 `pre-commit` 分层蓝图 |
 | `design-docs` | **设计规范立标** | [frontend-design-docs.md](skills/repo-audit/references/frontend-design-docs.md) | `Mode W-Doc` 仅改规范文档 | 采优去杂建立或重构 `PRODUCT.md`、`DESIGN.json`、`DESIGN.md` 单一事实源，不改动业务源码与样式代码 |
 | `agents` | **业务仓 Agent 治理** | [agent-docs-business.md](skills/repo-audit/references/agent-docs-business.md) | `Mode W-Doc` 仅改规范文档 | 对照真实源码整理或重构业务项目的 `AGENTS.md`、`CLAUDE.md`、项目级 Skills 与开发文档，清除过期内容并明确校验步骤、修改边界与核心约束 |
@@ -75,14 +75,14 @@ npx skills add martincz/repo-audit-skills --skill repo-audit -g -y
 - **OpenAI Codex 调用示例（使用 `$repo-audit`）**：
   - `$repo-audit health` — 执行全局只读健康检查
   - `$repo-audit security perf` — 同时运行安全边界与应用层性能审计
-  - `$repo-audit pipeline` — 审计产物型批处理与离线作业的存储碎片、重复校验与运行效率
+  - `$repo-audit pipeline` — 只读审查批处理与离线产物作业，输出四档修复清单与可直接落地的 `AGENTS.md` 极简护栏草案
   - `$repo-audit pipeline test` — 联合审计批处理产物链路与测试/门禁覆盖
   - `$repo-audit agents` — 整理并重构当前业务项目的 `AGENTS.md` 与项目级 Skills
 - **支持技能斜杠命令的客户端（短子命令直达或空格多选组合）**：
   - `/repo-audit health` — 执行全局只读健康检查
   - `/repo-audit db` — 执行数据库 SQL 性能安全与数据生命周期契约审计
   - `/repo-audit security perf` — 同时运行安全边界与应用层性能审计
-  - `/repo-audit pipeline` — 审计产物型批处理与离线作业的小文件碎片、重复校验、计算效率与运行脚本闭包
+  - `/repo-audit pipeline` — 只读审查批处理与离线产物作业的小文件碎片、重复校验、计算效率与运行脚本闭包，同步附带四档修复清单与可直接落地的 `AGENTS.md` 极简护栏草案
   - `/repo-audit pipeline test` — 联合审计批处理产物链路与测试/门禁覆盖
   - `/repo-audit design-docs` — 重构 `PRODUCT.md`、`DESIGN.json` 与 `DESIGN.md`（不改业务代码）
   - `/repo-audit agents` — 整理并重构当前业务项目的 `AGENTS.md` 与项目级 Skills
@@ -91,6 +91,8 @@ npx skills add martincz/repo-audit-skills --skill repo-audit -g -y
   - `梳理当前项目的目录结构与模块粒度，先输出只读重组蓝图`
   - `排查离线批处理作业为何产生大量小文件、重复哈希和耗时膨胀，输出只读重构蓝图`
   - `体检 tests/ 测试套件与 pre-commit 钩子耗时，输出精简与分层蓝图`
+
+> **`pipeline` 专项省心用法**：与其他只读审计一样，一行 `/repo-audit pipeline`（Codex 中用 `$repo-audit pipeline`）即可完成只读审查，一次拿到四档修复清单与可直接落地的 `AGENTS.md` 极简护栏草案，确认后直接按报告内容推进修复并顺手补入护栏即可。如需连带扫描仓库外的产物目录，可在调用时一并说明授权路径（未提前说明也不会中断审查，报告末尾会提示发现的外置路径供按需补扫）；如需对全仓 `AGENTS.md` 与项目级 Skills 做全面整理，再使用 `agents` 专项。
 
 ---
 
