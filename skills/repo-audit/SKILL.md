@@ -12,7 +12,7 @@ description: >-
   AGENTS.md、Skills、设计规范与项目文档时使用；日常普通业务功能开发不触发).
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Repo Audit & Documentation Governance (`repo-audit`)

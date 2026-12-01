@@ -13,7 +13,7 @@ description: >-
   时使用；代码/安全/视觉样式审计、AGENTS.md 治理与日常功能开发不触发).
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Editorial & Compliance Copy Review (`copy-review`)
