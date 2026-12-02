@@ -10,7 +10,7 @@
 
 متوافق مع **OpenAI Codex · Claude Code · Gemini CLI · Antigravity · Cursor** وباقي عملاء Agent Skills
 
-[English](../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Русский](README.ru.md) · **العربية**
+[简体中文](../README.md) · [English](README.en.md) · [Español](README.es.md) · [Français](README.fr.md) · [Русский](README.ru.md) · **العربية**
 
 [البدء السريع](#البدء-السريع) · [المهارات المتضمنة](#المهارات-المتضمنة) · [أمثلة الاستخدام](#أمثلة-الاستخدام) · [سير العمل الموصى به](#سير-العمل-الموصى-به) · [السكربتات المدمجة](#السكربتات-المدمجة-للقراءة-فقط-repo-audit)
 
