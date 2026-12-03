@@ -93,7 +93,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 | `db` | **数据库** | [database-audit.md](skills/repo-audit/references/database-audit.md) | 只读审查 | 排查慢 SQL、缺失索引、长事务与重复写入，盘点无人管理的表和本地数据目录，核对清理周期是否覆盖下游实际回看时间 |
 | `perf` | **应用性能** | [app-performance.md](skills/repo-audit/references/app-performance.md) | 只读审查 | 排查循环内逐条发请求、异步阻塞、同一次请求重复查同份数据、大文件/大响应一次性读内存，以及重试风暴与大模型 Token 浪费 |
 | `pipeline` | **批处理与数据任务** | [pipeline-efficiency.md](skills/repo-audit/references/pipeline-efficiency.md) | 只读审查 | 排查离线计算、数据构建与批量导出中的海量小文件、重复算哈希与拷贝、边算边频繁写盘、放弃快引擎重写慢循环与脚本泛滥，并附可直接补进 `AGENTS.md` 的约束建议 |
-| `test` | **测试与门禁** | [test-and-gates.md](skills/repo-audit/references/test-and-gates.md) | 只读审查 | 统计测试耗时，清理 AI 堆出来的重复/脆弱 Mock 测试和硬编码 `sleep`，补齐核心路径测试盲区，给出秒级 `pre-commit` 提速方案 |
+| `test` | **测试与门禁** | [test-and-gates.md](skills/repo-audit/references/test-and-gates.md) | 只读审查 | 盘点测试体量与耗时，清理 AI 堆出来的重复/脆弱测试、硬编码 `sleep` 与拖慢发版的慢测冷启动，补齐核心路径测试盲区，给出秒级 `pre-commit` 与发版慢测提速方案 |
 | `design-docs` | **设计规范** | [frontend-design-docs.md](skills/repo-audit/references/frontend-design-docs.md) | 仅改规范文档 | 基于现有项目整理或新建 `PRODUCT.md`、`DESIGN.json`、`DESIGN.md` 统一设计规范，不改业务代码与样式 |
 | `agents` | **业务项目文档** | [agent-docs-business.md](skills/repo-audit/references/agent-docs-business.md) | 仅改规范文档 | 对照真实代码整理或重写业务项目的 `AGENTS.md`、`CLAUDE.md`、项目级 Skills 与开发文档，清掉过时内容，写清校验命令与修改边界 |
 | `skill-repo` | **Skills 仓库文档** | [agent-skills-framework.md](skills/repo-audit/references/agent-skills-framework.md) | 仅改文档与配置 | 面向 Skills / Subagents 仓库：按 `agentskills.io` 规范检查并整理入口文档、按需参考文件与跨客户端配置；脚本与 `LICENSE` 仅只读检查并给建议 |
