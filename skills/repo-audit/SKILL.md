@@ -37,7 +37,7 @@ metadata:
 | `db` | 数据库 Schema/迁移、高频 SQL/索引/事务幂等、全量数据生命周期与保留契约 | `Mode R`（严格只读） | [references/database-audit.md](references/database-audit.md) |
 | `perf` | 应用层热路径性能、外部 API/I/O 批量化、事件循环阻塞、内存与 LLM 配额效率 | `Mode R`（严格只读） | [references/app-performance.md](references/app-performance.md) |
 | `pipeline` | 产物型批处理与离线作业、小文件碎片、重复校验/拷贝、计算-I/O 解耦、快路径退化与运行脚本闭包 | `Mode R`（严格只读） | [references/pipeline-efficiency.md](references/pipeline-efficiency.md) |
-| `test` | 测试套件去重瘦身、高危路径测试缺口、秒级增量 `pre-commit` 与门禁分层蓝图 | `Mode R`（严格只读） | [references/test-and-gates.md](references/test-and-gates.md) |
+| `test` | 测试套件去重瘦身、日常快测与发版慢测提速、高危路径测试缺口及秒级增量 `pre-commit` 门禁分层蓝图 | `Mode R`（严格只读） | [references/test-and-gates.md](references/test-and-gates.md) |
 | `design-docs` | 建立或重构前端产品与设计规范文档（`PRODUCT.md` / `DESIGN.json` / `DESIGN.md`） | `Mode W-Doc`（仅改规范文档） | [references/frontend-design-docs.md](references/frontend-design-docs.md) |
 | `agents` | 重构普通业务仓库的 `AGENTS.md`、`CLAUDE.md`、项目级 Skills 与开发指导文档 | `Mode W-Doc`（仅改规范文档） | [references/agent-docs-business.md](references/agent-docs-business.md) |
 | `skill-repo` | 审计并升级以 Skills、Prompts、Subagents 为交付产物的框架/工具仓库 | `Mode W-Doc`（仅改规范与包配置） | [references/agent-skills-framework.md](references/agent-skills-framework.md) |
@@ -130,7 +130,7 @@ metadata:
      - **清单默认约 20～25 行**：每行保留一个编号，省去文件路径、行号和函数符号。逐行列出全部 `P0`，其后按排定次序列到篇幅允许的位置。其余已编号项在表下用一行计数，按需沿用原编号展开：
        `> 另有 **X 项**未展开（P1 A · Quick Win B · P2 C），回复「列出全部待办」可查看。`
        确保顶部总数与清单行数 + 表外余数 X **100% 精确一致**。
-   - **③ 中段 2：专项专属附件（如适用，置于处置清单与底部处置卡之间）**：如 `db` 全量表/目录资产对账摘要与未编号偏差精简表、`pipeline` 工作负载基线与 `AGENTS.md` 护栏草案、`code` 必要复杂点白名单、`structure` 目标目录树与迁移总表、`test` 测试瘦身总表与门禁对照表；已在处置清单独立编号的条目不再整表重复抄写长段，正常条目仅留统计总数，禁用原始 `<details>` HTML 折叠块。
+   - **③ 中段 2：专项专属附件（如适用，置于处置清单与底部处置卡之间）**：如 `db` 全量表/目录资产对账摘要与未编号偏差精简表、`pipeline` 工作负载基线与 `AGENTS.md` 护栏草案、`code` 必要复杂点白名单、`structure` 目标目录树与迁移总表、`test` 测试体量与慢因基线、测试/慢测瘦身总表与门禁分层对照表；已在处置清单独立编号的条目不再整表重复抄写长段，正常条目仅留统计总数，禁用原始 `<details>` HTML 折叠块。
    - **④ 最底部（紧贴输入框）：本轮重点处置卡（默认最多 5 张，`#1`～`#5`，一级平铺全宽卡片）**
      **相邻卡片之间统一用 `---` 细分隔线留白**，全篇采用干净的一级平铺短列表（统一四字短标签，非摘录正文绝不套引用块），固定格式如下：
      ```markdown
