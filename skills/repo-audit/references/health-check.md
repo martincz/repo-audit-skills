@@ -12,7 +12,7 @@
   - 大面积过度设计、冗余抽象或复杂并发异常 → `/repo-audit code`
   - 目录职责混乱、巨石文件与循环依赖 → `/repo-audit structure`
   - 全站样式割裂、视觉层级倒挂或换肤困难 → `/repo-audit ui`（规范缺失或漂移可走 `/repo-audit design-docs`）
-  - 慢 SQL、索引缺失或历史表数据生命周期膨胀 → `/repo-audit db`
+  - 慢 SQL、索引缺失、大表冗余膨胀、采而不用或数据生命周期隐患 → `/repo-audit db`
   - 外部 API 串行阻塞、事件循环阻塞、内存或 LLM 配额浪费 → `/repo-audit perf`
   - 产物型批处理/离线作业小文件爆发、重复校验/拷贝、快路径退化或脚本闭包失控 → `/repo-audit pipeline`
   - 测试套件臃肿缓慢、高危测试真空或钩子卡顿 → `/repo-audit test`

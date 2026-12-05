@@ -3,12 +3,12 @@ name: repo-audit
 description: >-
   Full-spectrum repository audit, refactoring blueprint, and Agent/Design documentation
   governance suite covering health checks, security boundaries, code quality & complexity,
-  module structure, frontend UI/UX & design tokens, database SQL & data lifecycle, application
-  performance, artifact-producing batch/offline pipelines, test suites & pre-commit gates, and
-  AGENTS.md/Skills governance. Use when the user asks to audit, review, inspect, diagnose, check
-  repo health, output module/pipeline/test refactoring blueprints, or standardize
+  module structure, frontend UI/UX & design tokens, database SQL, storage bloat & data lifecycle,
+  application performance, artifact-producing batch/offline pipelines, test suites & pre-commit
+  gates, and AGENTS.md/Skills governance. Use when the user asks to audit, review, inspect,
+  diagnose, check repo health, output module/pipeline/test refactoring blueprints, or standardize
   PRODUCT.md/DESIGN.md/DESIGN.json/AGENTS.md/SKILL.md; do not use for routine feature
-  development (当用户要求进行项目体检、编码/安全/前端/SQL/数据生命周期/性能/批处理与数据产物管线/测试/目录结构只读审计，或重构
+  development (当用户要求进行项目体检、编码/安全/前端/SQL/数据库瘦身与数据生命周期/性能/批处理与数据产物管线/测试/目录结构只读审计，或重构
   AGENTS.md、Skills、设计规范与项目文档时使用；日常普通业务功能开发不触发).
 license: MIT
 metadata:
@@ -34,7 +34,7 @@ metadata:
 | `code` | 编码正确性、并发/异常/精度边界、非必要复杂度与过度设计减法 | `Mode R`（严格只读） | [references/code-quality.md](references/code-quality.md) |
 | `structure` | 代码目录归属、巨石文件拆分、微文件合并、单向 DAG 依赖重组蓝图 | `Mode R`（严格只读） | [references/module-structure.md](references/module-structure.md) |
 | `ui` | Web 页面 UI/UX、视觉层级倒挂、样式耦合、响应式与换肤成本审计 | `Mode R`（严格只读） | [references/frontend-ui-audit.md](references/frontend-ui-audit.md) |
-| `db` | 数据库 Schema/迁移、高频 SQL/索引/事务幂等、全量数据生命周期与保留契约 | `Mode R`（严格只读） | [references/database-audit.md](references/database-audit.md) |
+| `db` | 数据库 Schema/迁移、高频 SQL/索引/事务幂等、大表存储瘦身与采集-消费对账、全量数据生命周期与保留契约 | `Mode R`（严格只读） | [references/database-audit.md](references/database-audit.md) |
 | `perf` | 应用层热路径性能、外部 API/I/O 批量化、事件循环阻塞、内存与 LLM 配额效率 | `Mode R`（严格只读） | [references/app-performance.md](references/app-performance.md) |
 | `pipeline` | 产物型批处理与离线作业、小文件碎片、重复校验/拷贝、计算-I/O 解耦、快路径退化与运行脚本闭包 | `Mode R`（严格只读） | [references/pipeline-efficiency.md](references/pipeline-efficiency.md) |
 | `test` | 测试套件去重瘦身、日常快测与发版慢测提速、高危路径测试缺口及秒级增量 `pre-commit` 门禁分层蓝图 | `Mode R`（严格只读） | [references/test-and-gates.md](references/test-and-gates.md) |
@@ -105,6 +105,7 @@ metadata:
      - **`[合成复现]`**：在隔离环境用构造的合成/模拟输入复现了缺陷 → 必须写清触发条件（「当出现 X 时会看到 Y」），并明示属模拟复现、未统计线上频次；
      - **`[代码推断]`**：仅通过阅读源码、SQL、配置或调用链推理得出 → 必须用条件句（「一旦出现 X，就会导致 Y」），**严禁编造耗时、扫描行数、执行计划、覆盖率或线上受损规模**，仅给调用或复杂度放大公式（如 $O(N)$ 次单查 vs $O(1)$ 次批查）。
    - **证据紧贴它支持的结论**：标题和清单也按主结论的证据强度措辞。若只观察到配置、页面结构或执行计划，就点明观察对象，可能的业务后果用条件句，紧跟尚待验证的部分。例如「加上筛选条件后，开发库执行计划估算读取行数从 6,393 降至 31。实际耗时尚未测量。」卡片里的定位和验收保留准确的技术标识，让工程师可以复查。
+   - **半实证推算自洽**：持有部分实测元数据或执行计划时，**不把优化器/系统表估计行数当作精确算术运算数，局部空间或资源推算须与整表/总量实测自洽**；改造后的节省比例、耗时或吞吐在隔离样本实测前不写死为验收承诺，且不重复叠加非正交优化收益（如去重与压缩）。
    - **拟议修法的范围**以已有业务约定和证据为准，验收与拍板也沿用这一范围。材料未约定的边界行为，只有会影响本次决定时才作为待确认问题提出。说明修法预期效果时写清成立前提或待做的回归，例如「按当前迁移账本，这几条已登记的迁移会被跳过」。
 3. **治根因、统一排序与每轮最多 5 张处置卡**：
    - **治根因、禁打补丁、反过度设计**：同类多点根因（如多处重复的缺值展示口径、分散的权限判断或同类慢查询）优先收拢到单一真相源或公共函数彻底解决，绝不建议到处贴局部 `if` 临时补丁；同时复用项目现有依赖与语言标准库，不为简单问题硬造重型抽象层、工厂模式或多余配置开关。
