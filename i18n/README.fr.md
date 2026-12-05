@@ -90,7 +90,7 @@ Utilisez `/repo-audit` ou `/copy-review` dans les clients prenant en charge les 
 | `code` | **Qualité du code** | [code-quality.md](../skills/repo-audit/references/code-quality.md) | Lecture seule | Concurrence, erreurs avalées, précision numérique, fuites de ressources et suppression de la sur-abstraction |
 | `structure` | **Architecture modules** | [module-structure.md](../skills/repo-audit/references/module-structure.md) | Lecture seule | Réorganisation des `utils/` surchargés, découpage des monolithes, fusion des micro-fichiers et plans DAG sans changer la logique |
 | `ui` | **Interface frontend** | [frontend-ui-audit.md](../skills/repo-audit/references/frontend-ui-audit.md) | Lecture seule | Inversions de hiérarchie visuelle, cartes imbriquées, styles codés en dur, thèmes, responsive, accessibilité et CLS face à `PRODUCT.md`/`DESIGN.json`/`DESIGN.md` |
-| `db` | **Base de données** | [database-audit.md](../skills/repo-audit/references/database-audit.md) | Lecture seule | Requêtes lentes, index manquants, transactions longues, idempotence, tables/répertoires orphelins et durées de rétention |
+| `db` | **Base de données** | [database-audit.md](../skills/repo-audit/references/database-audit.md) | Lecture seule | Requêtes lentes, index manquants, transactions longues, idempotence, gonflement des tables/index, données collectées non consommées, tables/répertoires orphelins et politiques de rétention multi-environnements |
 | `perf` | **Performances app** | [app-performance.md](../skills/repo-audit/references/app-performance.md) | Lecture seule | Boucles N+1 réseau/BD, blocage de la boucle d'événements, requêtes dupliquées, chargements mémoire massifs, tempêtes de réessais et gaspillage de tokens LLM |
 | `pipeline` | **Traitements batch & données** | [pipeline-efficiency.md](../skills/repo-audit/references/pipeline-efficiency.md) | Lecture seule | Prolifération de petits fichiers, hachages/copies répétés, écritures disque fréquentes, contournement des moteurs rapides, multiplication de scripts et garde-fous concis pour `AGENTS.md` |
 | `test` | **Tests et garde-fous** | [test-and-gates.md](../skills/repo-audit/references/test-and-gates.md) | Lecture seule | Bilan de volume et de temps, nettoyage des tests fragiles/redondants, `sleep` fixes et tests lents de mise en production, couverture des chemins critiques et accélération de `pre-commit` et des livraisons |
@@ -123,7 +123,7 @@ Les exemples utilisent `/` ; dans **OpenAI Codex**, remplacez `/` par `$`. Les r
 ### `repo-audit`
 - `/repo-audit` ou `/repo-audit help` — ouvrir le menu interactif avec recommandations ciblées
 - `/repo-audit security perf` — combiner plusieurs domaines en une seule passe
-- `/repo-audit db` — inspecter requêtes lentes, index, transactions et politiques de rétention
+- `/repo-audit db` — inspecter requêtes lentes, index, transactions, allègement du stockage, données non consommées et rétention
 - `/repo-audit pipeline` — auditer les tâches batch/hors ligne (petits fichiers, hachages/copies redondants, scripts dupliqués)
 - `/repo-audit design-docs` — créer ou harmoniser `PRODUCT.md`, `DESIGN.json` et `DESIGN.md`
 - `/repo-audit agents` — nettoyer et aligner `AGENTS.md`, `CLAUDE.md` et compétences locales sur le code réel
@@ -162,7 +162,7 @@ En développement courant, laissez `AGENTS.md`, `COPY_RULES.md` et `pre-commit` 
 
 - Traitements batch qui ralentissent ou génèrent des milliers de petits fichiers → `/repo-audit pipeline`
 - Latence API ou facture de tokens LLM en hausse → `/repo-audit perf`
-- Migrations de schéma ou nouvelles tâches de purge → `/repo-audit db`
+- Base de données qui enfle, données collectées inutilisées, migrations de schéma ou tâches de purge → `/repo-audit db`
 - Modification d'authentification ou validation avant mise en production → `/repo-audit security`
 - Suite de tests gonflée ou `pre-commit` trop lent → `/repo-audit test`
 - Nouveaux textes d'interface ou tarifs pour utilisateurs/investisseurs → `/copy-review review`

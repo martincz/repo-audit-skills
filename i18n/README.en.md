@@ -90,7 +90,7 @@ Use `/repo-audit` or `/copy-review` in slash-command clients; in **OpenAI Codex*
 | `code` | **Code Quality** | [code-quality.md](../skills/repo-audit/references/code-quality.md) | Read-only | Concurrency races, swallowed errors, numeric precision, resource leaks, and removing unnecessary over-abstraction |
 | `structure` | **Module Structure** | [module-structure.md](../skills/repo-audit/references/module-structure.md) | Read-only | Untangling bloated `utils/`, splitting monoliths, merging micro-files, and building behavior-preserving DAG refactoring blueprints |
 | `ui` | **Frontend UI/UX** | [frontend-ui-audit.md](../skills/repo-audit/references/frontend-ui-audit.md) | Read-only | Visual hierarchy inversions, nested-card clutter, hardcoded colors/spacing, themeability, responsive layout, accessibility, and CLS against `PRODUCT.md`/`DESIGN.json`/`DESIGN.md` |
-| `db` | **Database & Lifecycle** | [database-audit.md](../skills/repo-audit/references/database-audit.md) | Read-only | Slow SQL, missing indexes, long transactions, idempotency, unmanaged tables/artifact dirs, and retention vs. downstream lookback windows |
+| `db` | **Database & Lifecycle** | [database-audit.md](../skills/repo-audit/references/database-audit.md) | Read-only | Slow SQL, missing indexes, long transactions, idempotency, large-table/index bloat, collected-but-unconsumed waste, unmanaged tables/dirs, and multi-environment retention vs. lookback windows |
 | `perf` | **App Performance** | [app-performance.md](../skills/repo-audit/references/app-performance.md) | Read-only | N+1 remote/DB loops, event-loop blocking, duplicate queries, full-file memory loads, retry storms, and LLM token/cache waste |
 | `pipeline` | **Batch & Data Pipelines** | [pipeline-efficiency.md](../skills/repo-audit/references/pipeline-efficiency.md) | Read-only | Small-file explosion, repeated hashing/copying, chatty disk writes, bypassing fast engines, script sprawl, plus concise read-only `AGENTS.md` guardrail suggestions |
 | `test` | **Tests & Gates** | [test-and-gates.md](../skills/repo-audit/references/test-and-gates.md) | Read-only | Test footprint and timing audit, pruning brittle/duplicate AI-generated tests, hardcoded sleeps, and bloated release slow tests, closing high-risk coverage gaps, and speeding up `pre-commit` and release gates |
@@ -123,7 +123,7 @@ Examples below use `/`; replace `/` with `$` in **OpenAI Codex**. Natural langua
 ### `repo-audit`
 - `/repo-audit` or `/repo-audit help` — display the interactive menu with recommendations tailored to the current repository
 - `/repo-audit security perf` — combine multiple domains in one run
-- `/repo-audit db` — inspect slow queries, indexes, transactions, and retention policies
+- `/repo-audit db` — inspect slow queries, indexes, transactions, storage bloat, unconsumed data, and retention policies
 - `/repo-audit pipeline` — audit batch/offline jobs for small-file sprawl, redundant hashing/copying, and script duplication (mention external artifact paths if stored outside the repo)
 - `/repo-audit design-docs` — create or align `PRODUCT.md`, `DESIGN.json`, and `DESIGN.md`
 - `/repo-audit agents` — clean up and ground `AGENTS.md`, `CLAUDE.md`, and project skills in real code
@@ -164,7 +164,7 @@ Routine feature coding does not require running these skills—rely on your `AGE
 
 - Batch jobs slowing down or flooding disk with tiny files → `/repo-audit pipeline`
 - API latency or LLM token bills climbing → `/repo-audit perf`
-- Schema migrations or new data-retention jobs → `/repo-audit db`
+- Database storage bloat, collected-but-unconsumed data, schema migrations, or new retention jobs → `/repo-audit db`
 - Auth changes or major release sign-off → `/repo-audit security`
 - Bloated test suites or sluggish `pre-commit` hooks → `/repo-audit test`
 - New investor/user-facing UI copy or pricing text → `/copy-review review`

@@ -90,7 +90,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 | `code` | **جودة الشيفرة** | [code-quality.md](../skills/repo-audit/references/code-quality.md) | قراءة فقط | سباقات التزامن، إخفاء الأخطاء، الدقة العددية، تسرب الموارد وإزالة التجريد المفرط غير الضروري |
 | `structure` | **بنية الوحدات** | [module-structure.md](../skills/repo-audit/references/module-structure.md) | قراءة فقط | ترتيب مجلدات `utils/` المتضخمة، تقسيم الملفات الضخمة، دمج الملفات المفتّتة ووضع مخطط DAG دون تغيير المنطق |
 | `ui` | **واجهة المستخدم** | [frontend-ui-audit.md](../skills/repo-audit/references/frontend-ui-audit.md) | قراءة فقط | انقلاب التسلسل البصري، تداخل البطاقات، الألوان والمسافات الثابتة، السمات، الاستجابة، إمكانية الوصول وCLS مقارنة بـ `PRODUCT.md`/`DESIGN.json`/`DESIGN.md` |
-| `db` | **قواعد البيانات** | [database-audit.md](../skills/repo-audit/references/database-audit.md) | قراءة فقط | استعلامات SQL البطيئة، الفهارس المفقودة، المعاملات الطويلة، التكرار الآمن، الجداول/المجلدات غير المدارة وفترات الاحتفاظ بالبيانات |
+| `db` | **قواعد البيانات** | [database-audit.md](../skills/repo-audit/references/database-audit.md) | قراءة فقط | استعلامات SQL البطيئة، الفهارس المفقودة، المعاملات الطويلة، التكرار الآمن، تضخّم الجداول/الفهارس، البيانات المجمّعة دون استهلاك، الجداول/المجلدات غير المدارة وفترات الاحتفاظ عبر البيئات |
 | `perf` | **أداء التطبيق** | [app-performance.md](../skills/repo-audit/references/app-performance.md) | قراءة فقط | حلقات N+1 للشبكة وقواعد البيانات، حظر حلقة الأحداث، الاستعلامات المكررة، تحميل الملفات الضخمة في الذاكرة، عواصف إعادة المحاولة وهدر توكنات LLM |
 | `pipeline` | **المعالجة الدفعية والبيانات** | [pipeline-efficiency.md](../skills/repo-audit/references/pipeline-efficiency.md) | قراءة فقط | تضخّم الملفات الصغيرة، تكرار التجزئة والنسخ، الكتابة المتكررة على القرص، تجاوز المحركات السريعة، تكاثر السكربتات ومقترحات موجزة لـ `AGENTS.md` |
 | `test` | **الاختبارات والبوابات** | [test-and-gates.md](../skills/repo-audit/references/test-and-gates.md) | قراءة فقط | جرد حجم الاختبارات وأزمنتها، تنظيف الاختبارات الهشّة والمكررة و`sleep` الثابتة والاختبارات البطيئة قبل الإصدار، سد فجوات التغطية وتسريع `pre-commit` وبوابات الإصدار |
@@ -123,7 +123,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 ### `repo-audit`
 - `/repo-audit` أو `/repo-audit help` — عرض القائمة التفاعلية مع توصيات تناسب المستودع الحالي
 - `/repo-audit security perf` — الجمع بين أكثر من محور في فحص واحد
-- `/repo-audit db` — فحص الاستعلامات البطيئة والفهارس والمعاملات وسياسات الاحتفاظ بالبيانات
+- `/repo-audit db` — فحص الاستعلامات البطيئة والفهارس والمعاملات وتقليص حجم التخزين والبيانات غير المستهلكة وسياسات الاحتفاظ
 - `/repo-audit pipeline` — فحص المهام الدفعية من تضخّم الملفات الصغيرة وتكرار النسخ والتجزئة وتكاثر السكربتات
 - `/repo-audit design-docs` — إنشاء أو توحيد `PRODUCT.md` و`DESIGN.json` و`DESIGN.md`
 - `/repo-audit agents` — تنظيم ومواءمة `AGENTS.md` و`CLAUDE.md` ومهارات المشروع مع الشيفرة الفعلية
@@ -162,7 +162,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 
 - تباطؤ المهام الدفعية أو امتلاء القرص بملفات صغيرة → `/repo-audit pipeline`
 - ارتفاع زمن استجابة API أو تكلفة توكنات LLM → `/repo-audit perf`
-- ترحيل جداول جديدة أو مهام تنظيف بيانات → `/repo-audit db`
+- تضخّم حجم قاعدة البيانات أو جمع بيانات غير مستهلكة أو ترحيل جداول ومهام تنظيف → `/repo-audit db`
 - تعديل المصادقة أو المراجعة قبل إصدار رئيسي → `/repo-audit security`
 - تضخّم الاختبارات أو بطء `pre-commit` → `/repo-audit test`
 - نصوص واجهة أو تسعير جديدة موجّهة للمستخدمين أو المستثمرين → `/copy-review review`

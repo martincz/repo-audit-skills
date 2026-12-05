@@ -90,7 +90,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 | `code` | **编码质量** | [code-quality.md](skills/repo-audit/references/code-quality.md) | 只读审查 | 排查并发竞态、吞异常、数值精度与资源泄漏，清理不必要的过度封装，保留合理的业务抽象 |
 | `structure` | **目录重构** | [module-structure.md](skills/repo-audit/references/module-structure.md) | 只读审查 | 整理混乱的目录与 `utils/`，合并过碎的小文件、排查隐式路径引用，给出不改业务逻辑的拆分与重构方案 |
 | `ui` | **前端页面** | [frontend-ui-audit.md](skills/repo-audit/references/frontend-ui-audit.md) | 只读审查 | 对照 `PRODUCT.md` / `DESIGN.json` / `DESIGN.md` 排查主次不清、过度套卡片、写死颜色/间距、换肤困难、移动端适配与布局抖动（CLS） |
-| `db` | **数据库** | [database-audit.md](skills/repo-audit/references/database-audit.md) | 只读审查 | 排查慢 SQL、缺失索引、长事务与重复写入，盘点无人管理的表和本地数据目录，核对清理周期是否覆盖下游实际回看时间 |
+| `db` | **数据库** | [database-audit.md](skills/repo-audit/references/database-audit.md) | 只读审查 | 排查慢 SQL、缺失索引、长事务与重复写入，定位大表载荷/索引膨胀与“采而不用”冗余，盘点无人管理的表和本地数据目录，核对清理周期与多环境消费边界 |
 | `perf` | **应用性能** | [app-performance.md](skills/repo-audit/references/app-performance.md) | 只读审查 | 排查循环内逐条发请求、异步阻塞、同一次请求重复查同份数据、大文件/大响应一次性读内存，以及重试风暴与大模型 Token 浪费 |
 | `pipeline` | **批处理与数据任务** | [pipeline-efficiency.md](skills/repo-audit/references/pipeline-efficiency.md) | 只读审查 | 排查离线计算、数据构建与批量导出中的海量小文件、重复算哈希与拷贝、边算边频繁写盘、放弃快引擎重写慢循环与脚本泛滥，并附可直接补进 `AGENTS.md` 的约束建议 |
 | `test` | **测试与门禁** | [test-and-gates.md](skills/repo-audit/references/test-and-gates.md) | 只读审查 | 盘点测试体量与耗时，清理 AI 堆出来的重复/脆弱测试、硬编码 `sleep` 与拖慢发版的慢测冷启动，补齐核心路径测试盲区，给出秒级 `pre-commit` 与发版慢测提速方案 |
@@ -123,7 +123,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 ### `repo-audit` 常用写法
 - `/repo-audit` 或 `/repo-audit help` — 打开交互菜单，按当前仓库特征标出推荐项
 - `/repo-audit security perf` — 用空格组合多个专项，一次联查安全风险与应用性能
-- `/repo-audit db` — 排查慢 SQL、索引、长事务与数据保留周期
+- `/repo-audit db` — 排查慢 SQL、索引、长事务、大表瘦身、“采而不用”冗余与数据保留周期
 - `/repo-audit pipeline` — 排查离线/批处理任务的碎文件、重复计算与脚本拷贝（数据产物在仓库外时顺口报路径即可）
 - `/repo-audit design-docs` — 整理或新建 `PRODUCT.md`、`DESIGN.json`、`DESIGN.md`（不改业务代码）
 - `/repo-audit agents` — 整理业务项目的 `AGENTS.md`、`CLAUDE.md` 与项目级 Skills
@@ -164,7 +164,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 
 - 批处理任务变慢、产物目录塞满小文件 → `/repo-audit pipeline`
 - 接口变慢，或大模型 Token 费用明显上涨 → `/repo-audit perf`
-- 新增数据表、改数据结构或定时清理脚本 → `/repo-audit db`
+- 数据库体积异常膨胀、存在“采而不用”冗余，或新增表结构与定时清理脚本 → `/repo-audit db`
 - 改了登录鉴权逻辑，或重要版本上线前 → `/repo-audit security`
 - 测试越堆越多，或提交时 `pre-commit` 越来越慢 → `/repo-audit test`
 - 新增面向用户/投资者的页面文案或付费权益说明 → `/copy-review review`

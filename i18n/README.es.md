@@ -90,7 +90,7 @@ Usa `/repo-audit` o `/copy-review` en clientes con comandos de barra; en **OpenA
 | `code` | **Calidad de código** | [code-quality.md](../skills/repo-audit/references/code-quality.md) | Solo lectura | Condiciones de carrera, errores silenciados, precisión numérica, fugas de recursos y eliminación de sobre-ingeniería |
 | `structure` | **Estructura de módulos** | [module-structure.md](../skills/repo-audit/references/module-structure.md) | Solo lectura | Ordenar `utils/` inflados, dividir monolitos, fusionar microarchivos y diseñar planos DAG sin cambiar la lógica |
 | `ui` | **Interfaz frontend** | [frontend-ui-audit.md](../skills/repo-audit/references/frontend-ui-audit.md) | Solo lectura | Jerarquía visual invertida, tarjetas anidadas, colores/espaciados fijos, temas, diseño adaptable, accesibilidad y CLS frente a `PRODUCT.md`/`DESIGN.json`/`DESIGN.md` |
-| `db` | **Base de datos y ciclo de vida** | [database-audit.md](../skills/repo-audit/references/database-audit.md) | Solo lectura | Consultas lentas, índices faltantes, transacciones largas, idempotencia, tablas/directorios sin dueño y ventanas de retención |
+| `db` | **Base de datos y ciclo de vida** | [database-audit.md](../skills/repo-audit/references/database-audit.md) | Solo lectura | Consultas lentas, índices faltantes, transacciones largas, idempotencia, inflación de tablas/índices, datos recopilados sin consumo, tablas/directorios sin dueño y ventanas de retención multientorno |
 | `perf` | **Rendimiento de app** | [app-performance.md](../skills/repo-audit/references/app-performance.md) | Solo lectura | Bucles N+1 de red/BD, bloqueo del event loop, consultas duplicadas, cargas completas en memoria, tormentas de reintentos y gasto innecesario de tokens LLM |
 | `pipeline` | **Procesos por lotes y datos** | [pipeline-efficiency.md](../skills/repo-audit/references/pipeline-efficiency.md) | Solo lectura | Explosión de archivos pequeños, hash/copias repetidas, escrituras excesivas, abandono de motores rápidos, proliferación de scripts y sugerencias concisas para `AGENTS.md` |
 | `test` | **Pruebas y controles** | [test-and-gates.md](../skills/repo-audit/references/test-and-gates.md) | Solo lectura | Inventario de volumen y tiempos, limpieza de pruebas frágiles/duplicadas, `sleep` fijos y pruebas lentas de publicación, cobertura de rutas críticas y aceleración de `pre-commit` y entregas |
@@ -123,7 +123,7 @@ Los ejemplos usan `/`; en **OpenAI Codex** reemplaza `/` por `$`. También puede
 ### `repo-audit`
 - `/repo-audit` o `/repo-audit help` — abrir el menú interactivo con recomendaciones para el repositorio actual
 - `/repo-audit security perf` — combinar varios dominios en una sola ejecución
-- `/repo-audit db` — revisar consultas lentas, índices, transacciones y retención de datos
+- `/repo-audit db` — revisar consultas lentas, índices, transacciones, adelgazamiento de almacenamiento, datos sin consumo y retención
 - `/repo-audit pipeline` — auditar procesos por lotes por archivos pequeños, copias/hashes repetidos y scripts duplicados
 - `/repo-audit design-docs` — crear o unificar `PRODUCT.md`, `DESIGN.json` y `DESIGN.md`
 - `/repo-audit agents` — limpiar y alinear `AGENTS.md`, `CLAUDE.md` y habilidades locales con el código real
@@ -162,7 +162,7 @@ En el desarrollo rutinario no hace falta invocar estas habilidades manualmente; 
 
 - Procesos por lotes lentos o saturados de archivos pequeños → `/repo-audit pipeline`
 - Aumento de latencia o de consumo de tokens LLM → `/repo-audit perf`
-- Nuevas migraciones de esquema o tareas de purga → `/repo-audit db`
+- Crecimiento excesivo de la base de datos, datos recopilados sin uso, migraciones de esquema o tareas de purga → `/repo-audit db`
 - Cambios en autenticación o revisión previa a un lanzamiento → `/repo-audit security`
 - Pruebas lentas o `pre-commit` pesado → `/repo-audit test`
 - Nuevos textos de interfaz o precios dirigidos a usuarios/inversores → `/copy-review review`

@@ -90,7 +90,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 | `code` | **Качество кода** | [code-quality.md](../skills/repo-audit/references/code-quality.md) | Только чтение | Гонки, проглоченные исключения, точность вычислений, утечки ресурсов и удаление лишнего оверинжиниринга |
 | `structure` | **Структура модулей** | [module-structure.md](../skills/repo-audit/references/module-structure.md) | Только чтение | Разбор раздутых `utils/`, декомпозиция монолитов, укрупнение микрофайлов и планы рефакторинга в DAG без изменения логики |
 | `ui` | **Фронтенд UI/UX** | [frontend-ui-audit.md](../skills/repo-audit/references/frontend-ui-audit.md) | Только чтение | Нарушения визуальной иерархии, вложенные карточки, захардкоженные цвета/отступы, темизация, адаптивность, доступность и CLS по `PRODUCT.md`/`DESIGN.json`/`DESIGN.md` |
-| `db` | **БД и хранение** | [database-audit.md](../skills/repo-audit/references/database-audit.md) | Только чтение | Медленные SQL, недостающие индексы, длинные транзакции, идемпотентность, бесхозные таблицы/каталоги и сроки хранения данных |
+| `db` | **БД и хранение** | [database-audit.md](../skills/repo-audit/references/database-audit.md) | Только чтение | Медленные SQL, недостающие индексы, длинные транзакции, идемпотентность, раздутие крупных таблиц и индексов, собираемые без потребления данные, бесхозные таблицы/каталоги и сроки хранения по средам |
 | `perf` | **Производительность** | [app-performance.md](../skills/repo-audit/references/app-performance.md) | Только чтение | N+1 запросы к БД/API, блокировка event loop, дублирующиеся выборки, чтение огромных файлов в память, штормы ретраев и перерасход токенов LLM |
 | `pipeline` | **Пакетная обработка** | [pipeline-efficiency.md](../skills/repo-audit/references/pipeline-efficiency.md) | Только чтение | Взрыв мелких файлов, повторное хеширование и копирование, частые записи на диск, обход быстрых движков, расползание скриптов и краткие подсказки правил для `AGENTS.md` |
 | `test` | **Тесты и гейты** | [test-and-gates.md](../skills/repo-audit/references/test-and-gates.md) | Только чтение | Аудит объёма и времени тестов, чистка хрупких/дублирующихся тестов, `sleep` и тяжёлых релизных прогонов, закрытие пробелов покрытия и ускорение `pre-commit` и релиза |
@@ -123,7 +123,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 ### `repo-audit`
 - `/repo-audit` или `/repo-audit help` — открыть интерактивное меню с рекомендациями под текущий проект
 - `/repo-audit security perf` — объединить несколько направлений в одном запуске
-- `/repo-audit db` — проверить медленные запросы, индексы, транзакции и сроки хранения данных
+- `/repo-audit db` — проверить медленные запросы, индексы, транзакции, оптимизацию объёма БД, неиспользуемые данные и сроки хранения
 - `/repo-audit pipeline` — проанализировать пакетные задачи на мелкие файлы, лишние копии/хеши и разросшиеся скрипты
 - `/repo-audit design-docs` — создать или выровнять `PRODUCT.md`, `DESIGN.json` и `DESIGN.md`
 - `/repo-audit agents` — привести `AGENTS.md`, `CLAUDE.md` и проектные навыки в соответствие с реальным кодом
@@ -162,7 +162,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 
 - Пакетные задачи замедлились или плодят тысячи мелких файлов → `/repo-audit pipeline`
 - Выросла задержка API или расходы на токены LLM → `/repo-audit perf`
-- Новые миграции схемы или задачи очистки данных → `/repo-audit db`
+- Раздутие базы данных, сбор неиспользуемых данных, миграции схемы или задачи очистки → `/repo-audit db`
 - Изменения в аутентификации или проверка перед крупным релизом → `/repo-audit security`
 - Тесты разрослись или `pre-commit` стал медленным → `/repo-audit test`
 - Новые тексты интерфейса или тарифов для пользователей/инвесторов → `/copy-review review`
