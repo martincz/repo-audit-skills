@@ -73,7 +73,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 ```text
 /repo-audit                    # 打开交互菜单，根据当前仓库自动推荐最值得先查的专项
 /repo-audit health             # 对陌生或老项目做一次全面摸底（严格只读）
-/copy-review polish README.md  # 润色面向用户的产品说明书，先给改写卡，文末附可直接替换全文
+/copy-review polish README.md  # 润色面向用户的产品说明书，输出处置清单、可直接替换全文与逐项改写卡
 /copy-review review src/pages/ # 审校页面文案的合规红线、代码事实偏差与研发黑话
 ```
 
@@ -102,8 +102,8 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 
 | 子命令 | 领域 | 专项说明 | 权限范围 | 核心职责 |
 | :--- | :--- | :--- | :--- | :--- |
-| `review` | **审校改错** | [copy-audit.md](skills/copy-review/references/copy-audit.md) | 只读审查 | 查产品 `README.md`、页面与定价文案的合规红线、代码事实偏差与研发黑话，按优先级输出「总览表 + 编号改写卡 + 短词条简表」 |
-| `polish` | **润色重写** | [copy-polish.md](skills/copy-review/references/copy-polish.md) | 只读润色 | 从目标读者视角重排信息流与核心价值，先给出逐条诊断改写卡（含结构缺失补写），文末附可直接复制替换的完整润色稿 |
+| `review` | **审校改错** | [copy-audit.md](skills/copy-review/references/copy-audit.md) | 只读审查 | 查产品 `README.md`、页面与定价文案的合规红线、代码事实偏差与研发黑话，按优先级输出「处置清单 + 编号改写卡」（批量展开时自动收敛短词条简表） |
+| `polish` | **润色重写** | [copy-polish.md](skills/copy-review/references/copy-polish.md) | 只读润色 | 从目标读者视角重排信息流与核心价值，中段输出处置清单与可直接复制替换的完整润色稿，底部给出逐条诊断改写卡（含结构缺失补写） |
 | `draft` | **读代码写初稿** | [copy-draft.md](skills/copy-review/references/copy-draft.md) | 只读起草 | 先只读核对项目真实代码与配置，再面向指定读者起草说明书、用户版 `README.md`、更新说明或页面文案套件，绝不编造未实现功能 |
 | `rules` | **合规清单维护** | [rules-governance.md](skills/copy-review/references/rules-governance.md) | 仅改 `COPY_RULES.md` | 创建或增删改项目本地 `COPY_RULES.md`（沉淀读者语气、法规红线、黑话替换表与免责口径）；网页条文先抽摘要确认后再入库，绝不碰业务代码或正文 |
 
@@ -131,7 +131,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 ### `copy-review` 常用写法
 - `/copy-review review src/pages/` — 扫描页面文案，排查合规红线、研发黑话、微文案清晰度与代码事实偏差
 - `/copy-review review src/pages/ 未取得资质的个人不得通过收费方式提供股票买卖建议、预测股价或进行投资分析` — 临时贴入法规红线，立刻作为本轮最高标尺开始只读审查
-- `/copy-review polish README.md` — 诊断 `README.md` 哪里黑话多、价值不清，文末直接给出可整篇替换的新版说明书
+- `/copy-review polish README.md` — 诊断 `README.md` 哪里黑话多、价值不清，给出可整篇替换的新版说明书与逐项改写卡
 - `/copy-review draft 面向普通用户写一份功能介绍与快速上手指南` — 对照真实源码起草，并列出代码依据与待补填占位项
 - `/copy-review rules 新增这条法规红线并整理常用术语替换表：...` — 创建或更新本地 `COPY_RULES.md`，后续每次审稿自动生效
 - `/copy-review README.md` 或 `/copy-review src/pages/Pricing.tsx` — 快捷写法，省略子命令直接传路径，自动按场景路由

@@ -102,8 +102,8 @@ Usa `/repo-audit` o `/copy-review` en clientes con comandos de barra; en **OpenA
 
 | Subcomando | Área | Especificación | Permisos | Qué cubre |
 | :--- | :--- | :--- | :--- | :--- |
-| `review` | **Revisión y cumplimiento** | [copy-audit.md](../skills/copy-review/references/copy-audit.md) | Solo lectura | Audita `README.md`, páginas de producto y precios frente a normas, código real y jerga técnica; entrega tabla de prioridades, tarjetas numeradas (regla afectada, original, propuesta, motivo) y tabla compacta `Quick Win` |
-| `polish` | **Reescritura y pulido** | [copy-polish.md](../skills/copy-review/references/copy-polish.md) | Solo lectura | Reorganiza textos técnicos o planos desde el punto de vista del lector; incluye tarjetas numeradas de diagnóstico y un borrador final completo listo para reemplazar |
+| `review` | **Revisión y cumplimiento** | [copy-audit.md](../skills/copy-review/references/copy-audit.md) | Solo lectura | Audita `README.md`, páginas de producto y precios frente a normas, código real y jerga técnica; entrega una lista priorizada y tarjetas numeradas de corrección (agrupando textos cortos en una tabla compacta `Quick Win` al desplegar por lotes) |
+| `polish` | **Reescritura y pulido** | [copy-polish.md](../skills/copy-review/references/copy-polish.md) | Solo lectura | Reorganiza textos técnicos o planos desde el punto de vista del lector; entrega lista de prioridades, borrador completo listo para reemplazar y tarjetas numeradas de diagnóstico al final |
 | `draft` | **Borrador desde el código** | [copy-draft.md](../skills/copy-review/references/copy-draft.md) | Solo lectura | Lee primero el código y la configuración reales para redactar manuales, `README.md`, notas de versión o textos de UI con tabla de evidencia y marcadores `[TBD]` explícitos |
 | `rules` | **Lista local de reglas** | [rules-governance.md](../skills/copy-review/references/rules-governance.md) | Solo `COPY_RULES.md` | Crea o actualiza `COPY_RULES.md` en el proyecto (tono, líneas rojas normativas, glosario de reemplazo de jerga y avisos legales); las cláusulas obtenidas de enlaces web requieren tu confirmación antes de guardarse |
 
