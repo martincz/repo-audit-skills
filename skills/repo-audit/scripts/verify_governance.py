@@ -19,7 +19,8 @@ Checks:
      interface.default_prompt '$<skill-name>' check, and strict unquoted YAML boolean check
      for policy.allow_implicit_invocation.
 3. Markdown governance & skill docs (discovered via pruned relative walk plus each SKILL.md's
-   skill directory, even in standalone single-skill repos without a 'skills/' parent):
+   skill directory, even in standalone single-skill repos without a 'skills/' parent; optional
+   --paths / --exclude flags narrow validation to whitelist targets or skip archive dirs):
    - Broken relative links after stripping 3+ backtick/tilde fenced code blocks and inline code
      spans; supports inline links with balanced parens and optional titles, CommonMark angle-bracket
      destinations (<path with spaces.md>), URL-encoded paths (%20), and reference-style link
@@ -31,7 +32,7 @@ Checks:
      skipped.
 4. DESIGN.json (if present):
    - Strict RFC 8259 JSON syntax (rejecting non-standard NaN, Infinity, -Infinity),
-     root object check, and dict type validation for standard token layers
+     root object check, missing-layer warning, and dict type validation for standard token layers
      (primitive, semantic, component).
 """
 
@@ -74,6 +75,13 @@ SKIP_DIRS = {
     ".venv",
     "venv",
     "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".tox",
+    ".nox",
+    "htmlcov",
+    "coverage",
     "dist",
     "build",
 }
@@ -1708,6 +1716,11 @@ def check_design_json(design_json: pathlib.Path, root: pathlib.Path) -> tuple[li
             f"{rel}: None of the standard token layers ({list(STANDARD_TOKEN_LAYERS)}) found at top level"
         )
     else:
+        missing = [layer for layer in STANDARD_TOKEN_LAYERS if layer not in data]
+        if missing:
+            warnings.append(
+                f"{rel}: Missing standard token layer(s) ({missing}) at top level"
+            )
         for layer in present:
             if not isinstance(data[layer], dict):
                 errors.append(
@@ -1728,8 +1741,9 @@ def build_report(
     checked_design_json: list[str],
     errors: list[str],
     warnings: list[str],
+    scope: dict[str, list[str]] | None = None,
 ) -> dict[str, Any]:
-    return {
+    report: dict[str, Any] = {
         "ok": len(errors) == 0,
         "root": str(root),
         "checked_skills": checked_skills,
@@ -1740,6 +1754,49 @@ def build_report(
         "errors": errors,
         "warnings": warnings,
     }
+    if scope:
+        report["scope"] = scope
+    return report
+
+
+def _resolve_scoped_target(
+    root: pathlib.Path,
+    raw: str,
+    *,
+    flag_name: str,
+) -> tuple[pathlib.Path | None, str | None]:
+    cleaned = raw.strip()
+    if not cleaned or "\x00" in cleaned:
+        return None, f"{flag_name}: Invalid path {raw!r}"
+    try:
+        candidate_raw = pathlib.Path(cleaned)
+        candidate = (candidate_raw if candidate_raw.is_absolute() else (root / candidate_raw)).resolve()
+    except (OSError, ValueError) as exc:
+        return None, f"{flag_name}: Invalid path {raw!r} ({exc})"
+    if not _is_within(candidate, root):
+        return None, f"{flag_name}: Path {raw!r} escapes repository root '{root}'"
+    return candidate, None
+
+
+def _is_excluded(rel: pathlib.Path, exclude_rels: list[pathlib.Path]) -> bool:
+    for ex in exclude_rels:
+        if ex == pathlib.Path(".") or rel == ex or _is_within(rel, ex):
+            return True
+    return False
+
+
+def _discover_ancestor_skill_dirs(
+    path: pathlib.Path,
+    root: pathlib.Path,
+    skill_dirs_set: set[pathlib.Path],
+) -> None:
+    cur = path.parent
+    while _is_within(cur, root):
+        if (cur / "SKILL.md").is_file():
+            skill_dirs_set.add(cur)
+        if cur == root:
+            break
+        cur = cur.parent
 
 
 def _find_enclosing_refs_dir(
@@ -1756,12 +1813,28 @@ def _find_enclosing_refs_dir(
     return best_refs
 
 
-def run_validation(root: pathlib.Path) -> dict[str, Any]:
+def run_validation(
+    root: pathlib.Path,
+    *,
+    paths: list[str] | None = None,
+    exclude: list[str] | None = None,
+) -> dict[str, Any]:
     errors: list[str] = []
     warnings: list[str] = []
     checked_skills: list[str] = []
     checked_docs: list[str] = []
     checked_design_json: list[str] = []
+
+    scope: dict[str, list[str]] = {}
+    exclude_rels: list[pathlib.Path] = []
+    if exclude:
+        scope["exclude"] = list(exclude)
+        for raw_ex in exclude:
+            resolved_ex, err = _resolve_scoped_target(root, raw_ex, flag_name="--exclude")
+            if err or resolved_ex is None:
+                errors.append(err or f"--exclude: Invalid path {raw_ex!r}")
+                continue
+            exclude_rels.append(resolved_ex.relative_to(root))
 
     def _on_walk_error(exc: OSError) -> None:
         target = pathlib.Path(exc.filename) if exc.filename else root
@@ -1771,27 +1844,65 @@ def run_validation(root: pathlib.Path) -> dict[str, Any]:
             rel_target = target
         errors.append(f"{rel_target}: Unable to traverse directory ({exc})")
 
-    discovered_files: list[pathlib.Path] = []
-    for dirpath, dirnames, filenames in os.walk(root, onerror=_on_walk_error):
-        # Prune SKIP_DIRS strictly on directory names relative to root (never ancestor dirs).
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
-        base = pathlib.Path(dirpath)
-        for fname in sorted(filenames):
-            candidate = base / fname
-            if candidate.is_file():
-                discovered_files.append(candidate)
+    discovered_map: dict[pathlib.Path, bool] = {}
 
-    discovered_files.sort(key=lambda p: p.relative_to(root).parts)
-    skill_dirs = sorted(
-        {p.parent for p in discovered_files if p.name == "SKILL.md"},
-        key=lambda p: p.relative_to(root).parts,
-    )
+    def _walk_dir(start_dir: pathlib.Path) -> None:
+        for dirpath, dirnames, filenames in os.walk(start_dir, onerror=_on_walk_error):
+            base = pathlib.Path(dirpath)
+            kept_dirs: list[str] = []
+            for d in sorted(dirnames):
+                if d in SKIP_DIRS:
+                    continue
+                if exclude_rels and _is_excluded((base / d).relative_to(root), exclude_rels):
+                    continue
+                kept_dirs.append(d)
+            dirnames[:] = kept_dirs
+            for fname in sorted(filenames):
+                candidate = base / fname
+                if not candidate.is_file():
+                    continue
+                if exclude_rels and _is_excluded(candidate.relative_to(root), exclude_rels):
+                    continue
+                discovered_map.setdefault(candidate, False)
+
+    if paths:
+        scope["paths"] = list(paths)
+        for raw_path in paths:
+            resolved_target, err = _resolve_scoped_target(root, raw_path, flag_name="--paths")
+            if err or resolved_target is None:
+                errors.append(err or f"--paths: Invalid path {raw_path!r}")
+                continue
+            if not resolved_target.exists():
+                errors.append(f"--paths: Path {raw_path!r} does not exist under '{root}'")
+                continue
+            rel_target = resolved_target.relative_to(root)
+            if exclude_rels and _is_excluded(rel_target, exclude_rels):
+                continue
+            if resolved_target.is_dir():
+                _walk_dir(resolved_target)
+            elif resolved_target.is_file():
+                discovered_map[resolved_target] = True
+            else:
+                errors.append(f"--paths: Unsupported path type for {raw_path!r}")
+    else:
+        _walk_dir(root)
+
+    discovered_files = sorted(discovered_map.keys(), key=lambda p: p.relative_to(root).parts)
+    skill_dirs_set: set[pathlib.Path] = {p.parent for p in discovered_files if p.name == "SKILL.md"}
+    if paths:
+        for p in discovered_files:
+            if p.suffix.lower() == ".md":
+                _discover_ancestor_skill_dirs(p, root, skill_dirs_set)
+    skill_dirs = sorted(skill_dirs_set, key=lambda p: p.relative_to(root).parts)
     unreadable_skills: set[pathlib.Path] = set()
 
     for path in discovered_files:
         rel = path.relative_to(root)
+        is_explicit = discovered_map[path]
+        matched_any = False
 
         if path.name == "SKILL.md":
+            matched_any = True
             checked_skills.append(str(rel))
             e, w, readable = check_skill_file(path, root)
             errors.extend(e)
@@ -1805,7 +1916,8 @@ def run_validation(root: pathlib.Path) -> dict[str, Any]:
             is_governance_doc = path.name in GOVERNANCE_DOC_NAMES or bool(
                 LOCALIZED_README_RE.match(path.name)
             )
-            if is_governance_doc or in_skill_dir or in_rel_skills:
+            if is_explicit or is_governance_doc or in_skill_dir or in_rel_skills:
+                matched_any = True
                 checked_docs.append(str(rel))
                 if path not in unreadable_skills:
                     refs_dir = _find_enclosing_refs_dir(path, skill_dirs)
@@ -1814,10 +1926,16 @@ def run_validation(root: pathlib.Path) -> dict[str, Any]:
                     warnings.extend(w)
 
         if path.name == "DESIGN.json":
+            matched_any = True
             checked_design_json.append(str(rel))
             e, w = check_design_json(path, root)
             errors.extend(e)
             warnings.extend(w)
+
+        if is_explicit and not matched_any:
+            warnings.append(
+                f"{rel}: Skipped explicit path (not SKILL.md, Markdown, or DESIGN.json)"
+            )
 
     return build_report(
         root=root,
@@ -1826,6 +1944,7 @@ def run_validation(root: pathlib.Path) -> dict[str, Any]:
         checked_design_json=checked_design_json,
         errors=errors,
         warnings=warnings,
+        scope=scope or None,
     )
 
 
@@ -1837,6 +1956,20 @@ def main() -> int:
         "--root",
         default=".",
         help="Target repository root directory to validate (default: current directory).",
+    )
+    parser.add_argument(
+        "--paths",
+        action="extend",
+        nargs="+",
+        default=[],
+        help="Optional file or directory paths (relative to --root) to validate exclusively.",
+    )
+    parser.add_argument(
+        "--exclude",
+        action="extend",
+        nargs="+",
+        default=[],
+        help="Optional file or directory paths (relative to --root) to skip during validation.",
     )
     parser.add_argument(
         "--json",
@@ -1855,7 +1988,11 @@ def main() -> int:
             print(f"ERROR: {msg}", file=sys.stderr)
         return 1
 
-    report = run_validation(root)
+    report = run_validation(
+        root,
+        paths=args.paths or None,
+        exclude=args.exclude or None,
+    )
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
