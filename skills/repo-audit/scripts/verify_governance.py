@@ -1742,11 +1742,13 @@ def build_report(
     errors: list[str],
     warnings: list[str],
     scope: dict[str, list[str]] | None = None,
+    checked_sidecars: list[str] | None = None,
 ) -> dict[str, Any]:
     report: dict[str, Any] = {
         "ok": len(errors) == 0,
         "root": str(root),
         "checked_skills": checked_skills,
+        "checked_sidecars": checked_sidecars if checked_sidecars is not None else [],
         "checked_markdown_files": checked_docs,
         "checked_design_json": checked_design_json,
         "error_count": len(errors),
@@ -1813,6 +1815,23 @@ def _find_enclosing_refs_dir(
     return best_refs
 
 
+def _resolve_sidecar_skill_name(sidecar: pathlib.Path, root: pathlib.Path) -> str:
+    skill_dir = sidecar.parent.parent
+    skill_md = skill_dir / "SKILL.md"
+    fallback = skill_dir.name if _is_within(skill_dir, root) and (skill_dir != root or skill_md.is_file()) else ""
+    if skill_md.is_file():
+        text, read_err = _read_utf8_file(skill_md, skill_md.relative_to(root))
+        if not read_err and text is not None:
+            if text.startswith("\ufeff"):
+                text = text[1:]
+            fm, _, err = parse_frontmatter(text)
+            if not err and fm is not None:
+                raw_name = fm.get("name")
+                if isinstance(raw_name, str) and raw_name.strip():
+                    return raw_name.strip()
+    return fallback
+
+
 def run_validation(
     root: pathlib.Path,
     *,
@@ -1822,6 +1841,7 @@ def run_validation(
     errors: list[str] = []
     warnings: list[str] = []
     checked_skills: list[str] = []
+    checked_sidecars: list[str] = []
     checked_docs: list[str] = []
     checked_design_json: list[str] = []
 
@@ -1895,6 +1915,7 @@ def run_validation(
                 _discover_ancestor_skill_dirs(p, root, skill_dirs_set)
     skill_dirs = sorted(skill_dirs_set, key=lambda p: p.relative_to(root).parts)
     unreadable_skills: set[pathlib.Path] = set()
+    checked_sidecars_set: set[pathlib.Path] = set()
 
     for path in discovered_files:
         rel = path.relative_to(root)
@@ -1909,6 +1930,21 @@ def run_validation(
             warnings.extend(w)
             if not readable:
                 unreadable_skills.add(path)
+            sidecar = path.parent / "agents" / "openai.yaml"
+            if sidecar.is_file() and sidecar not in checked_sidecars_set:
+                checked_sidecars_set.add(sidecar)
+                checked_sidecars.append(str(sidecar.relative_to(root)))
+
+        if path.name == "openai.yaml" and path.parent.name == "agents":
+            matched_any = True
+            sibling_skill_md = path.parent.parent / "SKILL.md"
+            if path not in checked_sidecars_set and sibling_skill_md not in discovered_map:
+                checked_sidecars_set.add(path)
+                checked_sidecars.append(str(rel))
+                skill_name = _resolve_sidecar_skill_name(path, root)
+                sc_e, sc_w = check_openai_sidecar(path, root, skill_name)
+                errors.extend(sc_e)
+                warnings.extend(sc_w)
 
         if path.suffix.lower() == ".md":
             in_skill_dir = any(_is_within(path, skill_dir) for skill_dir in skill_dirs)
@@ -1934,12 +1970,13 @@ def run_validation(
 
         if is_explicit and not matched_any:
             warnings.append(
-                f"{rel}: Skipped explicit path (not SKILL.md, Markdown, or DESIGN.json)"
+                f"{rel}: Skipped explicit path (not SKILL.md, agents/openai.yaml, Markdown, or DESIGN.json)"
             )
 
     return build_report(
         root=root,
         checked_skills=checked_skills,
+        checked_sidecars=checked_sidecars,
         checked_docs=checked_docs,
         checked_design_json=checked_design_json,
         errors=errors,
@@ -1999,6 +2036,7 @@ def main() -> int:
         status = "PASS" if report["ok"] else "FAIL"
         print(
             f"[{status}] Validated {len(report['checked_skills'])} SKILL.md, "
+            f"{len(report['checked_sidecars'])} sidecar(s), "
             f"{len(report['checked_markdown_files'])} Markdown file(s), "
             f"{len(report['checked_design_json'])} DESIGN.json file(s)."
         )

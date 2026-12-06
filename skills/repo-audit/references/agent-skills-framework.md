@@ -50,8 +50,11 @@
 
 ## 3. 收尾自动化校验与交付摘要
 
+<output_contract>
+输出升级实证摘要，包含：① 白名单文档、目录说明与配置调整；② 渐进式披露前后的行数与重复率收敛；③ 跨端兼容、提示词冲突修复及评估/前缀稳定化改进；④ 写前基线与终验实测结果（或静态核对范围），并单列 `scripts/`、`assets/`、`LICENSE` 及白名单外人工后续建议。
+</output_contract>
+
 <completion_criteria>
 1. **同步门面文档（置于终验之前）**：更新目标仓库根目录 `README.md`，确保安装命令、Skill 路由/职责矩阵与读写权限和实际目录 100% 一致；若发现 `LICENSE` 缺失或与包声明不匹配，仅在摘要中报告供人工处理，不直接创建或修改 `LICENSE`。
-2. **终验自检闭环**：完成白名单文档与配置（含 `README.md`）编辑后，按 `SKILL.md` `Mode W-Doc` 复跑 `verify_governance.py`（无 Python 3 时手动核验元数据、行数预算、`agents/openai.yaml` 与相对链接），100% 修复白名单内及新引入回归的全部报错与警告；白名单外（`scripts/`、`assets/`、`LICENSE`）历史问题单列报告不越界修改。
-3. **输出升级实证摘要**：列出 ① 白名单文档、目录说明与配置调整；② 渐进式披露前后的行数与重复率收敛；③ 跨端兼容、提示词冲突修复及评估/前缀稳定化改进；④ 写前基线与终验实测结果（或静态核对范围），并单列 `scripts/`、`assets/`、`LICENSE` 及白名单外人工后续建议。
+2. **终验自检闭环**：完成白名单文档与配置（含 `README.md`）编辑后，按 `SKILL.md` `Mode W-Doc` 复跑 `verify_governance.py`（无 Python 3 时手动核验元数据、行数预算、`agents/openai.yaml` 与相对链接），100% 修复白名单内及新引入回归的全部报错与警告；白名单外（`scripts/`、`assets/`、`LICENSE`）历史问题单列报告不越界修改；改动停留在本地工作区，不自动提交或推送。
 </completion_criteria>
