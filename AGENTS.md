@@ -42,8 +42,10 @@
   ```bash
   python3 -B skills/repo-audit/scripts/verify_governance.py --root . --json
   ```
+- **外部实测反哺三步闸门（防叠补丁与项目过拟合）**：基于外部项目实测反哺本仓 Skill 前，须依次核对三步——① **定根因归属**（区分通用入口、单一专项还是目标项目自身实现问题，后者不写入通用 Skill）；② **先合并改写旧原则**，不向原句尾部层层追加嵌套子句、症状禁止清单或跨文件复读；③ **校验跨项目通用性**，专有表名、本地工具目录、特定视觉处方或单一行业收费名目不得进入通用规则（来自可核实标准或明确契约的具体值须标明适用条件）。
 - **元仓库发布自检项**（独立于通用下游校验，发版或调整技能包结构时额外逐项核验）：
-  - 各 `SKILL.md` 均控制在 250 行以内（通用脚本默认按 `<500` 行告警）：`skills/repo-audit/references/*.md`（12 份）与 `skills/copy-review/references/*.md`（5 份：4 项专项规程 + 1 份按需行业合规预设库）全部由各自 `SKILL.md` 1 跳直达并与 [README.md](README.md) 覆盖矩阵及调用示例逐一对齐；
+  - 各 `SKILL.md` 均控制在 250 行以内（通用脚本默认按 `<500` 行告警），且守住字符与单行长度基线（`repo-audit/SKILL.md` ≤ `9,500` 字符、`copy-review/SKILL.md` ≤ `8,500` 字符，两份入口均保持 `>220` 字符单行 ≤ `2` 行、零 `≥300` 字符单行；超预算须先做同类减法或明确说明对应的评估用例）；全部 `SKILL.md` 与 `references/*.md` 均具备独立的 `<permission_gate>`、`<output_contract>` 与 `<completion_criteria>` 标签；
+  - `skills/repo-audit/references/*.md`（12 份）与 `skills/copy-review/references/*.md`（5 份：4 项专项规程 + 1 份按需行业合规预设库）全部由各自 `SKILL.md` 1 跳直达并与 [README.md](README.md) 覆盖矩阵及调用示例逐一对齐；
   - `skills/*/` 内零引用、零依赖本仓根目录 `AGENTS.md` / `README.md`，且不跨 Skill 包相对引用；
   - 各 `agents/openai.yaml` 均显式声明有效 `interface.display_name`、`interface.short_description`（25～64 字符）、`interface.default_prompt`（含对应 `$<skill-name>`）与布尔型 `policy.allow_implicit_invocation`；
   - 各 `skills/*/LICENSE` 均存在且与根目录 [LICENSE](LICENSE) 逐字节一致。
