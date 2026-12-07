@@ -88,11 +88,11 @@ Use `/repo-audit` or `/copy-review` in slash-command clients; in **OpenAI Codex*
 | `health` | **Global Health Check** | [health-check.md](../skills/repo-audit/references/health-check.md) | Read-only | Fast 6-dimension triage across security, code quality, performance, structure, tests, and tooling to locate top priorities |
 | `security` | **Security Boundaries** | [security-boundary.md](../skills/repo-audit/references/security-boundary.md) | Read-only | Auth/multi-tenant IDOR, secrets & log leaks, injection/SSRF/path traversal, webhook replay, CI supply chain, and AI tool permissions |
 | `code` | **Code Quality** | [code-quality.md](../skills/repo-audit/references/code-quality.md) | Read-only | Concurrency races, swallowed errors, numeric precision, resource leaks, and removing unnecessary over-abstraction |
-| `structure` | **Module Structure** | [module-structure.md](../skills/repo-audit/references/module-structure.md) | Read-only | Untangling bloated `utils/`, splitting monoliths, merging micro-files, and building behavior-preserving DAG refactoring blueprints |
+| `structure` | **Module Structure** | [module-structure.md](../skills/repo-audit/references/module-structure.md) | Read-only | Untangling cluttered directories, bloated `utils/`, micro-files, and accumulated tool scripts; checks active usage and retention needs to propose consolidation, archiving, or retirement blueprints |
 | `ui` | **Frontend UI/UX** | [frontend-ui-audit.md](../skills/repo-audit/references/frontend-ui-audit.md) | Read-only | Visual hierarchy inversions, nested-card clutter, hardcoded colors/spacing, themeability, responsive layout, accessibility, and CLS against `PRODUCT.md`/`DESIGN.json`/`DESIGN.md` |
 | `db` | **Database & Lifecycle** | [database-audit.md](../skills/repo-audit/references/database-audit.md) | Read-only | Slow SQL, missing indexes, long transactions, idempotency, large-table/index bloat, collected-but-unconsumed waste, unmanaged tables/dirs, and multi-environment retention vs. lookback windows |
 | `perf` | **App Performance** | [app-performance.md](../skills/repo-audit/references/app-performance.md) | Read-only | N+1 remote/DB loops, event-loop blocking, duplicate queries, full-file memory loads, retry storms, and LLM token/cache waste |
-| `pipeline` | **Batch & Data Pipelines** | [pipeline-efficiency.md](../skills/repo-audit/references/pipeline-efficiency.md) | Read-only | Small-file explosion, repeated hashing/copying, chatty disk writes, bypassing fast engines, script sprawl, plus concise read-only `AGENTS.md` guardrail suggestions |
+| `pipeline` | **Batch & Data Pipelines** | [pipeline-efficiency.md](../skills/repo-audit/references/pipeline-efficiency.md) | Read-only | Small-file explosion, repeated hashing/copying, chatty disk writes, bypassing fast engines, batch script duplication, plus concise read-only `AGENTS.md` guardrail suggestions |
 | `test` | **Tests & Gates** | [test-and-gates.md](../skills/repo-audit/references/test-and-gates.md) | Read-only | Test footprint and timing audit, pruning brittle/duplicate AI-generated tests, hardcoded sleeps, and bloated release slow tests, closing high-risk coverage gaps, and speeding up `pre-commit` and release gates |
 | `design-docs` | **Design Specs** | [frontend-design-docs.md](../skills/repo-audit/references/frontend-design-docs.md) | Docs only | Create or standardize `PRODUCT.md`, `DESIGN.json`, and `DESIGN.md` from the live repo without editing app code or CSS |
 | `agents` | **Repo Agent Docs** | [agent-docs-business.md](../skills/repo-audit/references/agent-docs-business.md) | Docs only | Align `AGENTS.md`, `CLAUDE.md`, project skills, and dev guides with real source code, pruning stale instructions |
@@ -124,6 +124,7 @@ Examples below use `/`; replace `/` with `$` in **OpenAI Codex**. Natural langua
 - `/repo-audit` or `/repo-audit help` — display the interactive menu with recommendations tailored to the current repository
 - `/repo-audit security perf` — combine multiple domains in one run
 - `/repo-audit db` — inspect slow queries, indexes, transactions, storage bloat, unconsumed data, and retention policies
+- `/repo-audit structure Inventory tools/, scripts/, and archive dirs; propose keep, consolidate, or retire plans` — audit directory layout, implicit references, and stale utility scripts (read-only)
 - `/repo-audit pipeline` — audit batch/offline jobs for small-file sprawl, redundant hashing/copying, and script duplication (mention external artifact paths if stored outside the repo)
 - `/repo-audit design-docs` — create or align `PRODUCT.md`, `DESIGN.json`, and `DESIGN.md`
 - `/repo-audit agents` — clean up and ground `AGENTS.md`, `CLAUDE.md`, and project skills in real code
@@ -152,7 +153,7 @@ Follow this sequence to minimize rework: **prevent security/data incidents → f
 | :--- | :--- | :--- |
 | **0. Triage** *(optional)* | `/repo-audit health` | Map hotspots quickly when onboarding onto an unfamiliar or large codebase |
 | **1. Security & Data Safety** | `security` → `db` | Close auth/injection/secret leaks, premature deletion, and lock-heavy transactions first |
-| **2. Structure & Pipelines** | `structure` → `pipeline` | Untangle monoliths/implicit deps and eliminate small-file sprawl or redundant batch I/O |
+| **2. Structure & Pipelines** | `structure` → `pipeline` | Untangle monoliths, implicit deps, and stale utility scripts, then eliminate small-file sprawl or redundant batch I/O |
 | **3. Code, Speed & UI** | `code` → `perf` → `ui` (+ `design-docs`) | Fix concurrency/precision bugs, N+1 calls, LLM waste, and frontend consistency |
 | **4. Gates, Docs & Copy** | `test` → `agents` → `/copy-review polish` | Speed up tests/`pre-commit`, sync `AGENTS.md`, and polish public READMEs & UI copy |
 
@@ -162,6 +163,7 @@ Follow this sequence to minimize rework: **prevent security/data incidents → f
 
 Routine feature coding does not require running these skills—rely on your `AGENTS.md`, `COPY_RULES.md`, and `pre-commit` hooks, and invoke targeted checks when specific pain points appear:
 
+- Cluttered directories or stale scripts piling up in `tools/`, `scripts/`, or archive folders → `/repo-audit structure`
 - Batch jobs slowing down or flooding disk with tiny files → `/repo-audit pipeline`
 - API latency or LLM token bills climbing → `/repo-audit perf`
 - Database storage bloat, collected-but-unconsumed data, schema migrations, or new retention jobs → `/repo-audit db`

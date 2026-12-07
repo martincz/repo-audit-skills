@@ -88,11 +88,11 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 | `health` | **全局体检** | [health-check.md](skills/repo-audit/references/health-check.md) | 只读审查 | 从安全、代码质量、性能、目录结构、测试、工程配置 6 个方面快速摸底，找出最值得先处理的模块 |
 | `security` | **安全边界** | [security-boundary.md](skills/repo-audit/references/security-boundary.md) | 只读审查 | 排查越权访问、密钥与日志泄漏、注入/SSRF/路径穿越、Webhook 防重放、CI 供应链与 AI 工具权限风险 |
 | `code` | **编码质量** | [code-quality.md](skills/repo-audit/references/code-quality.md) | 只读审查 | 排查并发竞态、吞异常、数值精度与资源泄漏，清理不必要的过度封装，保留合理的业务抽象 |
-| `structure` | **目录重构** | [module-structure.md](skills/repo-audit/references/module-structure.md) | 只读审查 | 整理混乱的目录与 `utils/`，合并过碎的小文件、排查隐式路径引用，给出不改业务逻辑的拆分与重构方案 |
+| `structure` | **目录重构** | [module-structure.md](skills/repo-audit/references/module-structure.md) | 只读审查 | 梳理混乱目录、`utils/`、过碎模块和堆积的工具脚本，核查调用与保留需求，给出目录整合及工具归档、退场方案 |
 | `ui` | **前端页面** | [frontend-ui-audit.md](skills/repo-audit/references/frontend-ui-audit.md) | 只读审查 | 对照 `PRODUCT.md` / `DESIGN.json` / `DESIGN.md` 排查主次不清、过度套卡片、写死颜色/间距、换肤困难、移动端适配与布局抖动（CLS） |
 | `db` | **数据库** | [database-audit.md](skills/repo-audit/references/database-audit.md) | 只读审查 | 排查慢 SQL、缺失索引、长事务与重复写入，定位大表载荷/索引膨胀与“采而不用”冗余，盘点无人管理的表和本地数据目录，核对清理周期与多环境消费边界 |
 | `perf` | **应用性能** | [app-performance.md](skills/repo-audit/references/app-performance.md) | 只读审查 | 排查循环内逐条发请求、异步阻塞、同一次请求重复查同份数据、大文件/大响应一次性读内存，以及重试风暴与大模型 Token 浪费 |
-| `pipeline` | **批处理与数据任务** | [pipeline-efficiency.md](skills/repo-audit/references/pipeline-efficiency.md) | 只读审查 | 排查离线计算、数据构建与批量导出中的海量小文件、重复算哈希与拷贝、边算边频繁写盘、放弃快引擎重写慢循环与脚本泛滥，并附可直接补进 `AGENTS.md` 的约束建议 |
+| `pipeline` | **批处理与数据任务** | [pipeline-efficiency.md](skills/repo-audit/references/pipeline-efficiency.md) | 只读审查 | 排查离线计算、数据构建与批量导出中的海量小文件、重复算哈希与拷贝、边算边频繁写盘、放弃快引擎重写慢循环与作业脚本复制泛滥，并附可直接补进 `AGENTS.md` 的约束建议 |
 | `test` | **测试与门禁** | [test-and-gates.md](skills/repo-audit/references/test-and-gates.md) | 只读审查 | 盘点测试体量与耗时，清理 AI 堆出来的重复/脆弱测试、硬编码 `sleep` 与拖慢发版的慢测冷启动，补齐核心路径测试盲区，给出秒级 `pre-commit` 与发版慢测提速方案 |
 | `design-docs` | **设计规范** | [frontend-design-docs.md](skills/repo-audit/references/frontend-design-docs.md) | 仅改规范文档 | 基于现有项目整理或新建 `PRODUCT.md`、`DESIGN.json`、`DESIGN.md` 统一设计规范，不改业务代码与样式 |
 | `agents` | **业务项目文档** | [agent-docs-business.md](skills/repo-audit/references/agent-docs-business.md) | 仅改规范文档 | 对照真实代码整理或重写业务项目的 `AGENTS.md`、`CLAUDE.md`、项目级 Skills 与开发文档，清掉过时内容，写清校验命令与修改边界 |
@@ -124,6 +124,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 - `/repo-audit` 或 `/repo-audit help` — 打开交互菜单，按当前仓库特征标出推荐项
 - `/repo-audit security perf` — 用空格组合多个专项，一次联查安全风险与应用性能
 - `/repo-audit db` — 排查慢 SQL、索引、长事务、大表瘦身、“采而不用”冗余与数据保留周期
+- `/repo-audit structure 盘点 tools/、scripts/ 与归档目录，给出保留、整合或退场方案` — 梳理目录结构、隐式引用与堆积的工具脚本（严格只读）
 - `/repo-audit pipeline` — 排查离线/批处理任务的碎文件、重复计算与脚本拷贝（数据产物在仓库外时顺口报路径即可）
 - `/repo-audit design-docs` — 整理或新建 `PRODUCT.md`、`DESIGN.json`、`DESIGN.md`（不改业务代码）
 - `/repo-audit agents` — 整理业务项目的 `AGENTS.md`、`CLAUDE.md` 与项目级 Skills
@@ -152,7 +153,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 | :--- | :--- | :--- |
 | **0. 先摸底**（可选） | `/repo-audit health` | 接手陌生或较大老项目时先摸底，看清哪些模块问题最集中 |
 | **1. 防安全与数据事故** | `security` → `db` | 先堵住越权、注入、密钥泄漏，以及误删数据、清理过早、长事务锁表等高危风险 |
-| **2. 理目录与大任务瓶颈** | `structure` → `pipeline` | 先拆清混乱大文件和隐式依赖，再治批处理任务的海量小文件、重复拷贝与脚本泛滥 |
+| **2. 理目录与大任务瓶颈** | `structure` → `pipeline` | 先拆清混乱大文件、隐式依赖与堆积的工具脚本，再治批处理任务的海量小文件、重复拷贝与作业脚本复制 |
 | **3. 修细节、接口与页面** | `code` → `perf` → `ui`（+ `design-docs`） | 结构和主流程稳定后，再修并发/精度 bug、调慢接口与大模型开销、统一前端规范 |
 | **4. 补门禁、更文档、审文案** | `test` → `agents` → `/copy-review polish` | 清理冗余测试、把 `pre-commit` 提到秒级，同步工程文档，最后把对外 `README.md` 与页面文案打磨清楚 |
 
@@ -162,6 +163,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 
 日常开发新功能不用频繁手动跑，靠已经写好的 `AGENTS.md`、`COPY_RULES.md` 和 `pre-commit` 自动把关即可；遇到具体场景再单点触发：
 
+- 目录越变越乱，或 `tools/`、`scripts/` 与归档目录堆积大量过时脚本 → `/repo-audit structure`
 - 批处理任务变慢、产物目录塞满小文件 → `/repo-audit pipeline`
 - 接口变慢，或大模型 Token 费用明显上涨 → `/repo-audit perf`
 - 数据库体积异常膨胀、存在“采而不用”冗余，或新增表结构与定时清理脚本 → `/repo-audit db`

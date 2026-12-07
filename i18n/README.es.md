@@ -88,11 +88,11 @@ Usa `/repo-audit` o `/copy-review` en clientes con comandos de barra; en **OpenA
 | `health` | **Diagnóstico general** | [health-check.md](../skills/repo-audit/references/health-check.md) | Solo lectura | Evaluación rápida en 6 áreas (seguridad, calidad, rendimiento, estructura, pruebas y configuración) para priorizar esfuerzos |
 | `security` | **Seguridad** | [security-boundary.md](../skills/repo-audit/references/security-boundary.md) | Solo lectura | Autorización/IDOR multiinquilino, secretos y logs, inyección/SSRF/path traversal, webhooks, cadena de suministro CI y permisos de herramientas IA |
 | `code` | **Calidad de código** | [code-quality.md](../skills/repo-audit/references/code-quality.md) | Solo lectura | Condiciones de carrera, errores silenciados, precisión numérica, fugas de recursos y eliminación de sobre-ingeniería |
-| `structure` | **Estructura de módulos** | [module-structure.md](../skills/repo-audit/references/module-structure.md) | Solo lectura | Ordenar `utils/` inflados, dividir monolitos, fusionar microarchivos y diseñar planos DAG sin cambiar la lógica |
+| `structure` | **Estructura de módulos** | [module-structure.md](../skills/repo-audit/references/module-structure.md) | Solo lectura | Ordenar directorios desordenados, `utils/` inflados, microarchivos y scripts acumulados; verifica llamadas y requisitos de retención para proponer integración, archivo o retirada |
 | `ui` | **Interfaz frontend** | [frontend-ui-audit.md](../skills/repo-audit/references/frontend-ui-audit.md) | Solo lectura | Jerarquía visual invertida, tarjetas anidadas, colores/espaciados fijos, temas, diseño adaptable, accesibilidad y CLS frente a `PRODUCT.md`/`DESIGN.json`/`DESIGN.md` |
 | `db` | **Base de datos y ciclo de vida** | [database-audit.md](../skills/repo-audit/references/database-audit.md) | Solo lectura | Consultas lentas, índices faltantes, transacciones largas, idempotencia, inflación de tablas/índices, datos recopilados sin consumo, tablas/directorios sin dueño y ventanas de retención multientorno |
 | `perf` | **Rendimiento de app** | [app-performance.md](../skills/repo-audit/references/app-performance.md) | Solo lectura | Bucles N+1 de red/BD, bloqueo del event loop, consultas duplicadas, cargas completas en memoria, tormentas de reintentos y gasto innecesario de tokens LLM |
-| `pipeline` | **Procesos por lotes y datos** | [pipeline-efficiency.md](../skills/repo-audit/references/pipeline-efficiency.md) | Solo lectura | Explosión de archivos pequeños, hash/copias repetidas, escrituras excesivas, abandono de motores rápidos, proliferación de scripts y sugerencias concisas para `AGENTS.md` |
+| `pipeline` | **Procesos por lotes y datos** | [pipeline-efficiency.md](../skills/repo-audit/references/pipeline-efficiency.md) | Solo lectura | Explosión de archivos pequeños, hash/copias repetidas, escrituras excesivas, abandono de motores rápidos, duplicación de scripts por lotes y sugerencias concisas para `AGENTS.md` |
 | `test` | **Pruebas y controles** | [test-and-gates.md](../skills/repo-audit/references/test-and-gates.md) | Solo lectura | Inventario de volumen y tiempos, limpieza de pruebas frágiles/duplicadas, `sleep` fijos y pruebas lentas de publicación, cobertura de rutas críticas y aceleración de `pre-commit` y entregas |
 | `design-docs` | **Guías de diseño** | [frontend-design-docs.md](../skills/repo-audit/references/frontend-design-docs.md) | Solo docs | Crear o unificar `PRODUCT.md`, `DESIGN.json` y `DESIGN.md` a partir del proyecto sin tocar código ni CSS |
 | `agents` | **Documentación de agentes** | [agent-docs-business.md](../skills/repo-audit/references/agent-docs-business.md) | Solo docs | Alinear `AGENTS.md`, `CLAUDE.md`, habilidades locales y guías con el código real, eliminando instrucciones obsoletas |
@@ -124,6 +124,7 @@ Los ejemplos usan `/`; en **OpenAI Codex** reemplaza `/` por `$`. También puede
 - `/repo-audit` o `/repo-audit help` — abrir el menú interactivo con recomendaciones para el repositorio actual
 - `/repo-audit security perf` — combinar varios dominios en una sola ejecución
 - `/repo-audit db` — revisar consultas lentas, índices, transacciones, adelgazamiento de almacenamiento, datos sin consumo y retención
+- `/repo-audit structure Inventariar tools/, scripts/ y archivos; proponer qué conservar, consolidar o retirar` — auditar estructura de directorios, referencias implícitas y herramientas obsoletas (solo lectura)
 - `/repo-audit pipeline` — auditar procesos por lotes por archivos pequeños, copias/hashes repetidos y scripts duplicados
 - `/repo-audit design-docs` — crear o unificar `PRODUCT.md`, `DESIGN.json` y `DESIGN.md`
 - `/repo-audit agents` — limpiar y alinear `AGENTS.md`, `CLAUDE.md` y habilidades locales con el código real
@@ -152,7 +153,7 @@ Sigue este orden para evitar retrabajo: **seguridad y datos → estructura y pro
 | :--- | :--- | :--- |
 | **0. Diagnóstico** *(opcional)* | `/repo-audit health` | Detectar rápido los puntos críticos en un repositorio grande o desconocido |
 | **1. Seguridad y datos** | `security` → `db` | Cerrar fallos de autorización, inyecciones, secretos, borrados prematuros y bloqueos en BD |
-| **2. Estructura y pipelines** | `structure` → `pipeline` | Desenredar monolitos/dependencias y corregir explosión de archivos pequeños o E/S redundante |
+| **2. Estructura y pipelines** | `structure` → `pipeline` | Desenredar monolitos, dependencias implícitas y scripts obsoletos, y luego corregir archivos pequeños o E/S redundante |
 | **3. Código, velocidad y UI** | `code` → `perf` → `ui` (+ `design-docs`) | Corregir concurrencia/precisión, llamadas N+1, gasto de tokens LLM y consistencia visual |
 | **4. Pruebas, docs y textos** | `test` → `agents` → `/copy-review polish` | Acelerar pruebas/`pre-commit`, actualizar `AGENTS.md` y pulir `README.md` y textos de UI |
 
@@ -160,6 +161,7 @@ Sigue este orden para evitar retrabajo: **seguridad y datos → estructura y pro
 
 En el desarrollo rutinario no hace falta invocar estas habilidades manualmente; confía en `AGENTS.md`, `COPY_RULES.md` y `pre-commit`, y lanza revisiones puntuales cuando surja un síntoma concreto:
 
+- Directorios desordenados o scripts obsoletos acumulados en `tools/`, `scripts/` o carpetas de archivo → `/repo-audit structure`
 - Procesos por lotes lentos o saturados de archivos pequeños → `/repo-audit pipeline`
 - Aumento de latencia o de consumo de tokens LLM → `/repo-audit perf`
 - Crecimiento excesivo de la base de datos, datos recopilados sin uso, migraciones de esquema o tareas de purga → `/repo-audit db`

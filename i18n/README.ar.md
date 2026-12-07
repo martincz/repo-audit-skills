@@ -88,11 +88,11 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 | `health` | **الفحص الشامل** | [health-check.md](../skills/repo-audit/references/health-check.md) | قراءة فقط | تقييم سريع عبر 6 محاور (الأمان، جودة الشيفرة، الأداء، البنية، الاختبارات، الأدوات) لتحديد الأولويات |
 | `security` | **حدود الأمان** | [security-boundary.md](../skills/repo-audit/references/security-boundary.md) | قراءة فقط | الصلاحيات وIDOR متعدد المستأجرين، تسريب الأسرار والسجلات، الحقن/SSRF/اختراق المسارات، الويب هوك، سلسلة CI وصلاحيات أدوات الذكاء الاصطناعي |
 | `code` | **جودة الشيفرة** | [code-quality.md](../skills/repo-audit/references/code-quality.md) | قراءة فقط | سباقات التزامن، إخفاء الأخطاء، الدقة العددية، تسرب الموارد وإزالة التجريد المفرط غير الضروري |
-| `structure` | **بنية الوحدات** | [module-structure.md](../skills/repo-audit/references/module-structure.md) | قراءة فقط | ترتيب مجلدات `utils/` المتضخمة، تقسيم الملفات الضخمة، دمج الملفات المفتّتة ووضع مخطط DAG دون تغيير المنطق |
+| `structure` | **بنية الوحدات** | [module-structure.md](../skills/repo-audit/references/module-structure.md) | قراءة فقط | ترتيب المجلدات المزدحمة و`utils/` المتضخمة والملفات المفتّتة والسكربتات المتراكمة، وفحص الاستدعاءات ومتطلبات الاحتفاظ لوضع خطة دمج أو أرشفة أو إخراج من الخدمة |
 | `ui` | **واجهة المستخدم** | [frontend-ui-audit.md](../skills/repo-audit/references/frontend-ui-audit.md) | قراءة فقط | انقلاب التسلسل البصري، تداخل البطاقات، الألوان والمسافات الثابتة، السمات، الاستجابة، إمكانية الوصول وCLS مقارنة بـ `PRODUCT.md`/`DESIGN.json`/`DESIGN.md` |
 | `db` | **قواعد البيانات** | [database-audit.md](../skills/repo-audit/references/database-audit.md) | قراءة فقط | استعلامات SQL البطيئة، الفهارس المفقودة، المعاملات الطويلة، التكرار الآمن، تضخّم الجداول/الفهارس، البيانات المجمّعة دون استهلاك، الجداول/المجلدات غير المدارة وفترات الاحتفاظ عبر البيئات |
 | `perf` | **أداء التطبيق** | [app-performance.md](../skills/repo-audit/references/app-performance.md) | قراءة فقط | حلقات N+1 للشبكة وقواعد البيانات، حظر حلقة الأحداث، الاستعلامات المكررة، تحميل الملفات الضخمة في الذاكرة، عواصف إعادة المحاولة وهدر توكنات LLM |
-| `pipeline` | **المعالجة الدفعية والبيانات** | [pipeline-efficiency.md](../skills/repo-audit/references/pipeline-efficiency.md) | قراءة فقط | تضخّم الملفات الصغيرة، تكرار التجزئة والنسخ، الكتابة المتكررة على القرص، تجاوز المحركات السريعة، تكاثر السكربتات ومقترحات موجزة لـ `AGENTS.md` |
+| `pipeline` | **المعالجة الدفعية والبيانات** | [pipeline-efficiency.md](../skills/repo-audit/references/pipeline-efficiency.md) | قراءة فقط | تضخّم الملفات الصغيرة، تكرار التجزئة والنسخ، الكتابة المتكررة على القرص، تجاوز المحركات السريعة، تكرار سكربتات المهام الدفعية ومقترحات موجزة لـ `AGENTS.md` |
 | `test` | **الاختبارات والبوابات** | [test-and-gates.md](../skills/repo-audit/references/test-and-gates.md) | قراءة فقط | جرد حجم الاختبارات وأزمنتها، تنظيف الاختبارات الهشّة والمكررة و`sleep` الثابتة والاختبارات البطيئة قبل الإصدار، سد فجوات التغطية وتسريع `pre-commit` وبوابات الإصدار |
 | `design-docs` | **مواصفات التصميم** | [frontend-design-docs.md](../skills/repo-audit/references/frontend-design-docs.md) | وثائق فقط | إنشاء أو توحيد `PRODUCT.md` و`DESIGN.json` و`DESIGN.md` من المشروع الفعلي دون المساس بالشيفرة أو CSS |
 | `agents` | **وثائق وكلاء المشروع** | [agent-docs-business.md](../skills/repo-audit/references/agent-docs-business.md) | وثائق فقط | مواءمة `AGENTS.md` و`CLAUDE.md` ومهارات المشروع والأدلة مع الشيفرة الحقيقية وإزالة التعليمات القديمة |
@@ -124,6 +124,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 - `/repo-audit` أو `/repo-audit help` — عرض القائمة التفاعلية مع توصيات تناسب المستودع الحالي
 - `/repo-audit security perf` — الجمع بين أكثر من محور في فحص واحد
 - `/repo-audit db` — فحص الاستعلامات البطيئة والفهارس والمعاملات وتقليص حجم التخزين والبيانات غير المستهلكة وسياسات الاحتفاظ
+- `/repo-audit structure جرد tools/ وscripts/ ومجلدات الأرشيف واقتراح خطة للاحتفاظ أو الدمج أو الإخراج من الخدمة` — مراجعة بنية المجلدات والروابط الخفية والأدوات القديمة (قراءة فقط)
 - `/repo-audit pipeline` — فحص المهام الدفعية من تضخّم الملفات الصغيرة وتكرار النسخ والتجزئة وتكاثر السكربتات
 - `/repo-audit design-docs` — إنشاء أو توحيد `PRODUCT.md` و`DESIGN.json` و`DESIGN.md`
 - `/repo-audit agents` — تنظيم ومواءمة `AGENTS.md` و`CLAUDE.md` ومهارات المشروع مع الشيفرة الفعلية
@@ -152,7 +153,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 | :--- | :--- | :--- |
 | **0. الاستكشاف** *(اختياري)* | `/repo-audit health` | تحديد أبرز مواطن الخلل بسرعة عند استلام مشروع كبير أو غير مألوف |
 | **1. الأمان والبيانات** | `security` ← `db` | إغلاق ثغرات الصلاحيات والحقن وتسريب الأسرار والحذف المبكر وقفْل الجداول |
-| **2. البنية والمهام الدفعية** | `structure` ← `pipeline` | تفكيك الملفات الضخمة والاعتماديات الخفية وحل تضخّم الملفات الصغيرة وعمليات الإدخال/الإخراج المكررة |
+| **2. البنية والمهام الدفعية** | `structure` ← `pipeline` | تفكيك الملفات الضخمة والاعتماديات الخفية والسكربتات القديمة، ثم حل تضخّم الملفات الصغيرة وعمليات الإدخال/الإخراج المكررة |
 | **3. الشيفرة والأداء والواجهة** | `code` ← `perf` ← `ui` (+ `design-docs`) | إصلاح التزامن والدقة وحلقات N+1 وهدر LLM وتوحيد اتساق الواجهة |
 | **4. الاختبارات والوثائق والنصوص** | `test` ← `agents` ← `/copy-review polish` | تسريع الاختبارات و`pre-commit` وتحديث `AGENTS.md` وصقل `README.md` ونصوص الواجهة |
 
@@ -160,6 +161,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 
 لا يتطلب التطوير الاعتيادي للميزات تشغيل هذه المهارات يدوياً؛ اعتمد على `AGENTS.md` و`COPY_RULES.md` و`pre-commit`، واستدعِ الفحص المحدّد عند ظهور حاجة فعلية:
 
+- فوضى في المجلدات أو تراكم سكربتات قديمة في `tools/` أو `scripts/` أو الأرشيف → `/repo-audit structure`
 - تباطؤ المهام الدفعية أو امتلاء القرص بملفات صغيرة → `/repo-audit pipeline`
 - ارتفاع زمن استجابة API أو تكلفة توكنات LLM → `/repo-audit perf`
 - تضخّم حجم قاعدة البيانات أو جمع بيانات غير مستهلكة أو ترحيل جداول ومهام تنظيف → `/repo-audit db`
