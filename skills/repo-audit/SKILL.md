@@ -3,12 +3,12 @@ name: repo-audit
 description: >-
   Full-spectrum repository audit, refactoring blueprint, and Agent/Design documentation
   governance suite covering health checks, security boundaries, code quality & complexity,
-  module structure, frontend UI/UX & design tokens, database SQL, storage bloat & data lifecycle,
+  module structure & tool/script lifecycle, frontend UI/UX & design tokens, database SQL, storage bloat & data lifecycle,
   application performance, artifact-producing batch/offline pipelines, test suites & pre-commit
   gates, and AGENTS.md/Skills governance. Use when the user asks to audit, review, inspect,
   diagnose, check repo health, output module/pipeline/test refactoring blueprints, or standardize
   PRODUCT.md/DESIGN.md/DESIGN.json/AGENTS.md/SKILL.md; do not use for routine feature
-  development (当用户要求进行项目体检、编码/安全/前端/SQL/数据库瘦身与数据生命周期/性能/批处理与数据产物管线/测试/目录结构只读审计，或重构
+  development (当用户要求进行项目体检、编码/安全/前端/SQL/数据库瘦身与数据生命周期/性能/批处理与数据产物管线/测试/目录结构与工具/脚本生命周期只读审计，或重构
   AGENTS.md、Skills、设计规范与项目文档时使用；日常普通业务功能开发不触发).
 license: MIT
 metadata:
@@ -32,7 +32,7 @@ metadata:
 | `health` | 全局项目体检、未知风险初筛、排期摸底 | `Mode R`（严格只读） | [references/health-check.md](references/health-check.md) |
 | `security` | 安全漏洞、鉴权/多租户越权、密钥脱敏、注入/SSRF、供应链与 AI 工具边界 | `Mode R`（严格只读） | [references/security-boundary.md](references/security-boundary.md) |
 | `code` | 编码正确性、并发/异常/精度边界、非必要复杂度与过度设计减法 | `Mode R`（严格只读） | [references/code-quality.md](references/code-quality.md) |
-| `structure` | 代码目录归属、巨石文件拆分、微文件合并、单向 DAG 依赖重组蓝图 | `Mode R`（严格只读） | [references/module-structure.md](references/module-structure.md) |
+| `structure` | 代码目录归属、巨石文件拆分、微文件合并、工具/脚本与归档生命周期、收编退场联动及单向 DAG 依赖重组蓝图 | `Mode R`（严格只读） | [references/module-structure.md](references/module-structure.md) |
 | `ui` | Web 页面 UI/UX、视觉层级倒挂、样式耦合、响应式与换肤成本审计 | `Mode R`（严格只读） | [references/frontend-ui-audit.md](references/frontend-ui-audit.md) |
 | `db` | 数据库 Schema/迁移、高频 SQL/索引/事务幂等、大表存储瘦身与采集-消费对账、全量数据生命周期与保留契约 | `Mode R`（严格只读） | [references/database-audit.md](references/database-audit.md) |
 | `perf` | 应用层热路径性能、外部 API/I/O 批量化、事件循环阻塞、内存与 LLM 配额效率 | `Mode R`（严格只读） | [references/app-performance.md](references/app-performance.md) |
