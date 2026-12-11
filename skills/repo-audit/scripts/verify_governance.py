@@ -20,7 +20,10 @@ Checks:
      for policy.allow_implicit_invocation.
 3. Markdown governance & skill docs (discovered via pruned relative walk plus each SKILL.md's
    skill directory, even in standalone single-skill repos without a 'skills/' parent; optional
-   --paths / --exclude flags narrow validation to whitelist targets or skip archive dirs):
+   --paths / --exclude flags narrow validation to whitelist targets or skip archive dirs;
+   explicit non-root subdirectories under --paths include all non-excluded Markdown files inside
+   them, while the repository root retains default governance-doc discovery, and every requested
+   --paths entry must match at least one supported target):
    - Broken relative links after stripping 3+ backtick/tilde fenced code blocks and inline code
      spans; supports inline links with balanced parens and optional titles, CommonMark angle-bracket
      destinations (<path with spaces.md>), URL-encoded paths (%20), and reference-style link
@@ -1856,17 +1859,24 @@ def run_validation(
                 continue
             exclude_rels.append(resolved_ex.relative_to(root))
 
-    def _on_walk_error(exc: OSError) -> None:
-        target = pathlib.Path(exc.filename) if exc.filename else root
-        try:
-            rel_target = target.relative_to(root)
-        except ValueError:
-            rel_target = target
-        errors.append(f"{rel_target}: Unable to traverse directory ({exc})")
+    discovered_files_set: set[pathlib.Path] = set()
+    explicit_md_files: set[pathlib.Path] = set()
+    path_scope_entries: list[tuple[str, set[pathlib.Path], bool]] = []
 
-    discovered_map: dict[pathlib.Path, bool] = {}
+    def _walk_dir(start_dir: pathlib.Path, *, mark_md_explicit: bool = False) -> tuple[set[pathlib.Path], bool]:
+        found: set[pathlib.Path] = set()
+        had_walk_error = False
 
-    def _walk_dir(start_dir: pathlib.Path) -> None:
+        def _on_walk_error(exc: OSError) -> None:
+            nonlocal had_walk_error
+            had_walk_error = True
+            target = pathlib.Path(exc.filename) if exc.filename else root
+            try:
+                rel_target = target.relative_to(root)
+            except ValueError:
+                rel_target = target
+            errors.append(f"{rel_target}: Unable to traverse directory ({exc})")
+
         for dirpath, dirnames, filenames in os.walk(start_dir, onerror=_on_walk_error):
             base = pathlib.Path(dirpath)
             kept_dirs: list[str] = []
@@ -1883,7 +1893,11 @@ def run_validation(
                     continue
                 if exclude_rels and _is_excluded(candidate.relative_to(root), exclude_rels):
                     continue
-                discovered_map.setdefault(candidate, False)
+                found.add(candidate)
+                discovered_files_set.add(candidate)
+                if mark_md_explicit and candidate.suffix.lower() == ".md":
+                    explicit_md_files.add(candidate)
+        return found, had_walk_error
 
     if paths:
         scope["paths"] = list(paths)
@@ -1897,17 +1911,24 @@ def run_validation(
                 continue
             rel_target = resolved_target.relative_to(root)
             if exclude_rels and _is_excluded(rel_target, exclude_rels):
+                path_scope_entries.append((raw_path, set(), True))
                 continue
             if resolved_target.is_dir():
-                _walk_dir(resolved_target)
+                is_subdir = resolved_target != root
+                found, had_walk_error = _walk_dir(resolved_target, mark_md_explicit=is_subdir)
+                if not had_walk_error or found:
+                    path_scope_entries.append((raw_path, found, False))
             elif resolved_target.is_file():
-                discovered_map[resolved_target] = True
+                discovered_files_set.add(resolved_target)
+                if resolved_target.suffix.lower() == ".md":
+                    explicit_md_files.add(resolved_target)
+                path_scope_entries.append((raw_path, {resolved_target}, False))
             else:
                 errors.append(f"--paths: Unsupported path type for {raw_path!r}")
     else:
-        _walk_dir(root)
+        _walk_dir(root, mark_md_explicit=False)
 
-    discovered_files = sorted(discovered_map.keys(), key=lambda p: p.relative_to(root).parts)
+    discovered_files = sorted(discovered_files_set, key=lambda p: p.relative_to(root).parts)
     skill_dirs_set: set[pathlib.Path] = {p.parent for p in discovered_files if p.name == "SKILL.md"}
     if paths:
         for p in discovered_files:
@@ -1916,10 +1937,11 @@ def run_validation(
     skill_dirs = sorted(skill_dirs_set, key=lambda p: p.relative_to(root).parts)
     unreadable_skills: set[pathlib.Path] = set()
     checked_sidecars_set: set[pathlib.Path] = set()
+    matched_files: set[pathlib.Path] = set()
 
     for path in discovered_files:
         rel = path.relative_to(root)
-        is_explicit = discovered_map[path]
+        is_explicit_md = path in explicit_md_files
         matched_any = False
 
         if path.name == "SKILL.md":
@@ -1938,7 +1960,7 @@ def run_validation(
         if path.name == "openai.yaml" and path.parent.name == "agents":
             matched_any = True
             sibling_skill_md = path.parent.parent / "SKILL.md"
-            if path not in checked_sidecars_set and sibling_skill_md not in discovered_map:
+            if path not in checked_sidecars_set and sibling_skill_md not in discovered_files_set:
                 checked_sidecars_set.add(path)
                 checked_sidecars.append(str(rel))
                 skill_name = _resolve_sidecar_skill_name(path, root)
@@ -1952,7 +1974,7 @@ def run_validation(
             is_governance_doc = path.name in GOVERNANCE_DOC_NAMES or bool(
                 LOCALIZED_README_RE.match(path.name)
             )
-            if is_explicit or is_governance_doc or in_skill_dir or in_rel_skills:
+            if is_explicit_md or is_governance_doc or in_skill_dir or in_rel_skills:
                 matched_any = True
                 checked_docs.append(str(rel))
                 if path not in unreadable_skills:
@@ -1968,10 +1990,25 @@ def run_validation(
             errors.extend(e)
             warnings.extend(w)
 
-        if is_explicit and not matched_any:
-            warnings.append(
-                f"{rel}: Skipped explicit path (not SKILL.md, agents/openai.yaml, Markdown, or DESIGN.json)"
-            )
+        if matched_any:
+            matched_files.add(path)
+
+    for raw_path, candidates, excluded_directly in path_scope_entries:
+        if not (candidates & matched_files):
+            if excluded_directly:
+                errors.append(
+                    f"--paths: Path {raw_path!r} matched 0 supported targets (excluded by --exclude)"
+                )
+            elif exclude_rels:
+                errors.append(
+                    f"--paths: Path {raw_path!r} matched 0 supported targets "
+                    f"(SKILL.md, agents/openai.yaml, Markdown, or DESIGN.json; check --exclude filters)"
+                )
+            else:
+                errors.append(
+                    f"--paths: Path {raw_path!r} matched 0 supported targets "
+                    f"(SKILL.md, agents/openai.yaml, Markdown, or DESIGN.json)"
+                )
 
     return build_report(
         root=root,
@@ -1999,7 +2036,12 @@ def main() -> int:
         action="extend",
         nargs="+",
         default=[],
-        help="Optional file or directory paths (relative to --root) to validate exclusively.",
+        help=(
+            "Optional file or directory paths (relative to --root) to validate exclusively. "
+            "Explicit non-root subdirectories include all non-excluded Markdown files inside them; "
+            "the repository root ('.') retains default governance-doc discovery. "
+            "Every requested entry must match at least one supported target."
+        ),
     )
     parser.add_argument(
         "--exclude",
