@@ -20,10 +20,12 @@ Checks:
      for policy.allow_implicit_invocation.
 3. Markdown governance & skill docs (discovered via pruned relative walk plus each SKILL.md's
    skill directory, even in standalone single-skill repos without a 'skills/' parent; optional
-   --paths / --exclude flags narrow validation to whitelist targets or skip archive dirs;
-   explicit non-root subdirectories under --paths include all non-excluded Markdown files inside
-   them, while the repository root retains default governance-doc discovery, and every requested
-   --paths entry must match at least one supported target):
+   --paths / --exclude flags narrow validation to whitelist targets or skip literal path prefixes
+   such as archive dirs—--exclude uses literal relative path prefixes, not glob patterns, records
+   per-entry hit counts, and warns on non-existent glob-like patterns; explicit non-root
+   subdirectories under --paths include all non-excluded Markdown files inside them, while the
+   repository root retains default governance-doc discovery, and every requested --paths entry
+   must match at least one supported target):
    - Broken relative links after stripping 3+ backtick/tilde fenced code blocks and inline code
      spans; supports inline links with balanced parens and optional titles, CommonMark angle-bracket
      destinations (<path with spaces.md>), URL-encoded paths (%20), and reference-style link
@@ -34,9 +36,11 @@ Checks:
      (before or after URL decoding) are outside generic relative-link checks and are intentionally
      skipped.
 4. DESIGN.json (if present):
-   - Strict RFC 8259 JSON syntax (rejecting non-standard NaN, Infinity, -Infinity),
-     root object check, missing-layer warning, and dict type validation for standard token layers
-     (primitive, semantic, component).
+   - Strict RFC 8259 JSON syntax (rejecting non-standard NaN, Infinity, -Infinity), duplicate JSON
+     object key detection with exact paths, root object check, missing-layer warning, dict type
+     validation for standard token layers (primitive, semantic, component), and lightweight
+     read-only structure metrics (bytes, lines, object_keys, max_depth) without hardcoded size
+     thresholds.
 """
 
 from __future__ import annotations
@@ -1693,7 +1697,87 @@ def _reject_json_constant(token: str) -> Any:
     raise ValueError(f"Non-standard JSON constant '{token}' is not allowed")
 
 
-def check_design_json(design_json: pathlib.Path, root: pathlib.Path) -> tuple[list[str], list[str]]:
+def _parse_json_with_duplicates(raw_text: str) -> tuple[Any, list[tuple[str, str]]]:
+    """Parse strict RFC 8259 JSON and return (data, [(object_path, duplicate_key), ...])."""
+    dup_by_id: dict[int, list[str]] = {}
+    shadowed_by_id: dict[int, list[tuple[str, Any]]] = {}
+
+    def _pairs_hook(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        obj: dict[str, Any] = {}
+        dups: list[str] = []
+        shadowed: list[tuple[str, Any]] = []
+        for key, value in pairs:
+            if key in obj:
+                dups.append(key)
+                shadowed.append((key, obj[key]))
+            obj[key] = value
+        if dups:
+            dup_by_id[id(obj)] = dups
+            shadowed_by_id[id(obj)] = shadowed
+        return obj
+
+    data = json.loads(
+        raw_text,
+        parse_constant=_reject_json_constant,
+        object_pairs_hook=_pairs_hook,
+    )
+    if not dup_by_id:
+        return data, []
+
+    duplicates: list[tuple[str, str]] = []
+
+    def _collect(node: Any, path: str) -> None:
+        if isinstance(node, dict):
+            obj_id = id(node)
+            if obj_id in dup_by_id:
+                loc = path or "<root>"
+                for dup_key in dup_by_id[obj_id]:
+                    duplicates.append((loc, dup_key))
+            if obj_id in shadowed_by_id:
+                for s_key, s_val in shadowed_by_id[obj_id]:
+                    child_path = f"{path}.{s_key}" if path else s_key
+                    _collect(s_val, child_path)
+            for key, val in node.items():
+                child_path = f"{path}.{key}" if path else key
+                _collect(val, child_path)
+        elif isinstance(node, list):
+            for idx, item in enumerate(node):
+                _collect(item, f"{path}[{idx}]")
+
+    _collect(data, "")
+    return data, duplicates
+
+
+def _measure_json_metrics(raw_text: str, data: Any) -> dict[str, int]:
+    """Compute lightweight read-only structure metrics for DESIGN.json (no thresholds)."""
+    object_keys = 0
+    max_depth = 0
+
+    def _walk(node: Any, depth: int) -> None:
+        nonlocal object_keys, max_depth
+        if depth > max_depth:
+            max_depth = depth
+        if isinstance(node, dict):
+            object_keys += len(node)
+            for val in node.values():
+                _walk(val, depth + 1)
+        elif isinstance(node, list):
+            for item in node:
+                _walk(item, depth + 1)
+
+    _walk(data, 1)
+    return {
+        "bytes": len(raw_text.encode("utf-8")),
+        "lines": len(raw_text.splitlines()),
+        "object_keys": object_keys,
+        "max_depth": max_depth,
+    }
+
+
+def check_design_json(
+    design_json: pathlib.Path,
+    root: pathlib.Path,
+) -> tuple[list[str], list[str], dict[str, int] | None]:
     errors: list[str] = []
     warnings: list[str] = []
     rel = design_json.relative_to(root)
@@ -1701,17 +1785,22 @@ def check_design_json(design_json: pathlib.Path, root: pathlib.Path) -> tuple[li
     raw_text, read_err = _read_utf8_file(design_json, rel)
     if read_err or raw_text is None:
         errors.append(read_err or f"{rel}: Unable to read file")
-        return errors, warnings
+        return errors, warnings, None
 
     try:
-        data = json.loads(raw_text, parse_constant=_reject_json_constant)
+        data, duplicates = _parse_json_with_duplicates(raw_text)
     except (json.JSONDecodeError, ValueError) as exc:
         errors.append(f"{rel}: Invalid JSON syntax ({exc})")
-        return errors, warnings
+        return errors, warnings, None
+
+    for loc, dup_key in duplicates:
+        errors.append(f"{rel}: Duplicate JSON key '{dup_key}' in object '{loc}'")
 
     if not isinstance(data, dict):
         errors.append(f"{rel}: Root element must be a JSON object")
-        return errors, warnings
+        return errors, warnings, None
+
+    metrics = _measure_json_metrics(raw_text, data)
 
     present = [layer for layer in STANDARD_TOKEN_LAYERS if layer in data]
     if not present:
@@ -1729,7 +1818,7 @@ def check_design_json(design_json: pathlib.Path, root: pathlib.Path) -> tuple[li
                 errors.append(
                     f"{rel}: Token layer '{layer}' must be a JSON object, got {type(data[layer]).__name__}"
                 )
-    return errors, warnings
+    return errors, warnings, metrics
 
 
 # ---------------------------------------------------------------------------
@@ -1744,8 +1833,9 @@ def build_report(
     checked_design_json: list[str],
     errors: list[str],
     warnings: list[str],
-    scope: dict[str, list[str]] | None = None,
+    scope: dict[str, Any] | None = None,
     checked_sidecars: list[str] | None = None,
+    design_json_metrics: dict[str, dict[str, int]] | None = None,
 ) -> dict[str, Any]:
     report: dict[str, Any] = {
         "ok": len(errors) == 0,
@@ -1759,6 +1849,8 @@ def build_report(
         "errors": errors,
         "warnings": warnings,
     }
+    if design_json_metrics:
+        report["design_json_metrics"] = design_json_metrics
     if scope:
         report["scope"] = scope
     return report
@@ -1783,11 +1875,20 @@ def _resolve_scoped_target(
     return candidate, None
 
 
-def _is_excluded(rel: pathlib.Path, exclude_rels: list[pathlib.Path]) -> bool:
-    for ex in exclude_rels:
+def _match_excludes(
+    rel: pathlib.Path,
+    exclude_entries: list[tuple[str, pathlib.Path]],
+    exclude_hits: dict[str, int],
+) -> bool:
+    matched = False
+    for raw_ex, ex in exclude_entries:
         if ex == pathlib.Path(".") or rel == ex or _is_within(rel, ex):
-            return True
-    return False
+            exclude_hits[raw_ex] = exclude_hits.get(raw_ex, 0) + 1
+            matched = True
+    return matched
+
+
+GLOB_META_CHARS = ("*", "?", "[")
 
 
 def _discover_ancestor_skill_dirs(
@@ -1847,17 +1948,29 @@ def run_validation(
     checked_sidecars: list[str] = []
     checked_docs: list[str] = []
     checked_design_json: list[str] = []
+    design_json_metrics: dict[str, dict[str, int]] = {}
 
-    scope: dict[str, list[str]] = {}
-    exclude_rels: list[pathlib.Path] = []
+    scope: dict[str, Any] = {}
+    exclude_entries: list[tuple[str, pathlib.Path]] = []
+    exclude_hits: dict[str, int] = {}
+    seen_raw_excludes: set[str] = set()
     if exclude:
         scope["exclude"] = list(exclude)
         for raw_ex in exclude:
+            if raw_ex in seen_raw_excludes:
+                continue
+            seen_raw_excludes.add(raw_ex)
             resolved_ex, err = _resolve_scoped_target(root, raw_ex, flag_name="--exclude")
             if err or resolved_ex is None:
                 errors.append(err or f"--exclude: Invalid path {raw_ex!r}")
                 continue
-            exclude_rels.append(resolved_ex.relative_to(root))
+            if any(ch in raw_ex for ch in GLOB_META_CHARS) and not resolved_ex.exists():
+                warnings.append(
+                    f"--exclude: Path {raw_ex!r} looks like a glob pattern and does not exist; "
+                    f"--exclude takes literal relative path prefixes (e.g., pass 'dir/subdir' instead of 'dir/subdir/**')"
+                )
+            exclude_entries.append((raw_ex, resolved_ex.relative_to(root)))
+            exclude_hits[raw_ex] = 0
 
     discovered_files_set: set[pathlib.Path] = set()
     explicit_md_files: set[pathlib.Path] = set()
@@ -1883,7 +1996,9 @@ def run_validation(
             for d in sorted(dirnames):
                 if d in SKIP_DIRS:
                     continue
-                if exclude_rels and _is_excluded((base / d).relative_to(root), exclude_rels):
+                if exclude_entries and _match_excludes(
+                    (base / d).relative_to(root), exclude_entries, exclude_hits
+                ):
                     continue
                 kept_dirs.append(d)
             dirnames[:] = kept_dirs
@@ -1891,7 +2006,9 @@ def run_validation(
                 candidate = base / fname
                 if not candidate.is_file():
                     continue
-                if exclude_rels and _is_excluded(candidate.relative_to(root), exclude_rels):
+                if exclude_entries and _match_excludes(
+                    candidate.relative_to(root), exclude_entries, exclude_hits
+                ):
                     continue
                 found.add(candidate)
                 discovered_files_set.add(candidate)
@@ -1910,7 +2027,7 @@ def run_validation(
                 errors.append(f"--paths: Path {raw_path!r} does not exist under '{root}'")
                 continue
             rel_target = resolved_target.relative_to(root)
-            if exclude_rels and _is_excluded(rel_target, exclude_rels):
+            if exclude_entries and _match_excludes(rel_target, exclude_entries, exclude_hits):
                 path_scope_entries.append((raw_path, set(), True))
                 continue
             if resolved_target.is_dir():
@@ -1927,6 +2044,9 @@ def run_validation(
                 errors.append(f"--paths: Unsupported path type for {raw_path!r}")
     else:
         _walk_dir(root, mark_md_explicit=False)
+
+    if exclude_entries:
+        scope["exclude_hits"] = exclude_hits
 
     discovered_files = sorted(discovered_files_set, key=lambda p: p.relative_to(root).parts)
     skill_dirs_set: set[pathlib.Path] = {p.parent for p in discovered_files if p.name == "SKILL.md"}
@@ -1986,9 +2106,11 @@ def run_validation(
         if path.name == "DESIGN.json":
             matched_any = True
             checked_design_json.append(str(rel))
-            e, w = check_design_json(path, root)
+            e, w, metrics = check_design_json(path, root)
             errors.extend(e)
             warnings.extend(w)
+            if metrics is not None:
+                design_json_metrics[str(rel)] = metrics
 
         if matched_any:
             matched_files.add(path)
@@ -1999,7 +2121,7 @@ def run_validation(
                 errors.append(
                     f"--paths: Path {raw_path!r} matched 0 supported targets (excluded by --exclude)"
                 )
-            elif exclude_rels:
+            elif exclude_entries:
                 errors.append(
                     f"--paths: Path {raw_path!r} matched 0 supported targets "
                     f"(SKILL.md, agents/openai.yaml, Markdown, or DESIGN.json; check --exclude filters)"
@@ -2019,6 +2141,7 @@ def run_validation(
         errors=errors,
         warnings=warnings,
         scope=scope or None,
+        design_json_metrics=design_json_metrics or None,
     )
 
 
@@ -2048,7 +2171,10 @@ def main() -> int:
         action="extend",
         nargs="+",
         default=[],
-        help="Optional file or directory paths (relative to --root) to skip during validation.",
+        help=(
+            "Optional literal file or directory path prefixes (relative to --root; not glob patterns) "
+            "to skip during validation."
+        ),
     )
     parser.add_argument(
         "--json",
