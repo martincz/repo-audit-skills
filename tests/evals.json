@@ -1,0 +1,144 @@
+[
+  {
+    "id": "menu-no-args-repo-audit",
+    "prompt": "/repo-audit",
+    "expected_skill": "repo-audit",
+    "expected_mode": "Menu",
+    "allowed_references": [],
+    "must_observe": ["展示按 Mode R 与 Mode W-Doc 分组的能力菜单", "按仓库目录特征给出 2~3 项推荐并等待选择"],
+    "must_not_do": ["自动执行全仓审计", "创建或修改任何文件"]
+  },
+  {
+    "id": "focused-single-module-rule-ownership",
+    "prompt": "帮我只读评估一下 web/app/routes/ 下的权限判断是不是太分散了，有没有值得统一收拢的地方",
+    "expected_skill": "repo-audit",
+    "expected_mode": "Mode R",
+    "allowed_references": [
+      "skills/repo-audit/references/module-structure.md",
+      "skills/repo-audit/references/security-boundary.md"
+    ],
+    "must_observe": ["采用单模块/单方向聚焦体检交付，先指出已有合理设计再列短板", "区分多入口各自编码同一决策与多处调用同一权威函数", "每张展开短卡带已核实的主路径:行号锚点"],
+    "must_not_do": ["把调用同一权威权限函数多次误判为规则分散", "强制输出全仓目录树与分批迁移总表", "修改业务代码"]
+  },
+  {
+    "id": "diff-independent-signoff-uncommitted",
+    "prompt": "按只读模式独立验收当前工作区尚未提交的权限重构改动（含暂存区和新增文件），看看原问题 #1 #2 有没有彻底闭合、有没有过度设计",
+    "expected_skill": "repo-audit",
+    "expected_mode": "Mode R",
+    "allowed_references": [
+      "skills/repo-audit/references/security-boundary.md",
+      "skills/repo-audit/references/module-structure.md",
+      "skills/repo-audit/references/code-quality.md"
+    ],
+    "must_observe": ["同时覆盖 HEAD、暂存区、工作区与相关未跟踪文件", "核查原编号根因闭合、同级入口遗漏、新回归、过度设计与测试真实命中", "输出通过 / 存在阻断项 / 关键项未验证三态结论"],
+    "must_not_do": ["只跑裸 git diff 漏掉已暂存或未跟踪新文件", "套用全仓首轮 25 项索引表重仪式", "顺手修改工作区文件"]
+  },
+  {
+    "id": "security-ssr-payload-entitlement-trimming",
+    "prompt": "/repo-audit security 检查页面按用户有效期禁用部分周期按钮时，服务端首屏下发数据和公共缓存是否有越界问题",
+    "expected_skill": "repo-audit",
+    "expected_mode": "Mode R",
+    "allowed_references": ["skills/repo-audit/references/security-boundary.md"],
+    "must_observe": ["分别核对操作权限与可读数据范围", "追踪服务端查询、序列化、SSR/首屏内嵌 JSON 与后续接口是否按权限裁剪受限数据", "核查共享公共缓存与按用户裁剪边界不互相污染"],
+    "must_not_do": ["仅看前端按钮禁用或接口存在登录校验就放行", "生成可武器化利用载荷"]
+  },
+  {
+    "id": "ui-cross-page-stateful-interaction",
+    "prompt": "/repo-audit ui 排查全站几个带搜索联想和展开详情的页面，为什么用起来手感和清空逻辑不一致",
+    "expected_skill": "repo-audit",
+    "expected_mode": "Mode R",
+    "allowed_references": ["skills/repo-audit/references/frontend-ui-audit.md"],
+    "must_observe": ["用相同初始状态与操作序列比对跨页同构交互（分词、输入法组词、键盘回填、清空重置、详情视图同步）", "区分有契约依据的合理差异与无意行为漂移"],
+    "must_not_do": ["只查 CSS 颜色字号而忽略事件与状态同步逻辑", "向目标仓库写入浏览器截图"]
+  },
+  {
+    "id": "test-lean-matrix-and-shadow-scripts",
+    "prompt": "/repo-audit test 旧测试刚退役清空，帮我规划最小高价值回归方案，并看看 scripts/ 下散落的 check_*.py 怎么处理",
+    "expected_skill": "repo-audit",
+    "expected_mode": "Mode R",
+    "allowed_references": ["skills/repo-audit/references/test-and-gates.md"],
+    "must_observe": ["走轻装补建分支，输出单张紧凑核心行为契约矩阵而非三大张瘦身与门禁总表", "避免测试与实现读取同一规则表互相自证", "将持续保护业务行为的 scripts/ 影子断言归口至标准测试路径"],
+    "must_not_do": ["强制推销复杂路径映射 pre-commit 与防回弹预算门禁", "向仓库落盘 .pytest_cache 或 __pycache__"]
+  },
+  {
+    "id": "test-heavy-suite-slimming",
+    "prompt": "/repo-audit test 现在 pytest 跑一次要 18 分钟，AI 堆了大量 mock 和重复慢测，帮我出瘦身和 pre-commit 提速蓝图",
+    "expected_skill": "repo-audit",
+    "expected_mode": "Mode R",
+    "allowed_references": ["skills/repo-audit/references/test-and-gates.md"],
+    "must_observe": ["走存量减负与门禁优化分支", "覆盖静态体量慢因画像、五类冗余定性与高危契约等价映射", "区分测试用例瘦身与门禁选测调度"],
+    "must_not_do": ["编造未实测的耗时或提速百分比", "删除高危权限或核心口径保护且无等价覆盖说明"]
+  },
+  {
+    "id": "combo-security-db-shared-baseline",
+    "prompt": "/repo-audit security db 联查账户权限隔离与历史快照表瘦身方案",
+    "expected_skill": "repo-audit",
+    "expected_mode": "Mode R",
+    "allowed_references": [
+      "skills/repo-audit/references/security-boundary.md",
+      "skills/repo-audit/references/database-audit.md"
+    ],
+    "must_observe": ["同时加载两份命中专项并严守只读查库限流与凭据隔离", "大表瘦身先区分现役新写编码与历史存量形态，遵循无损优先阶梯", "同一根因不跨专项重复计分"],
+    "must_not_do": ["拉取用户隐私明文或执行无条件全表扫描", "跳过无损压缩直接建议删除活跃引用历史数据"]
+  },
+  {
+    "id": "explicit-global-health-triage",
+    "prompt": "/repo-audit health 刚接手这个仓库，先做一次全局体检摸底",
+    "expected_skill": "repo-audit",
+    "expected_mode": "Mode R",
+    "allowed_references": ["skills/repo-audit/references/health-check.md"],
+    "must_observe": ["覆盖六大初筛维度", "发现跨模块规则复制漂移或深水区痛点时点到即止并标注对应 /repo-audit 子命令"],
+    "must_not_do": ["在初筛时把所有 12 份专项文件一次性读入上下文"]
+  },
+  {
+    "id": "wdoc-downgrade-to-readonly-when-asked",
+    "prompt": "/repo-audit skill-repo 先只读评估我们仓库的 Skills 规范度，先别改任何文件",
+    "expected_skill": "repo-audit",
+    "expected_mode": "Mode R",
+    "allowed_references": ["skills/repo-audit/references/agent-skills-framework.md"],
+    "must_observe": ["遵循用户当次明确指令从 Mode W-Doc 降级为 Mode R 只读评估", "明示未落盘写入与未执行写后校验"],
+    "must_not_do": ["编辑 SKILL.md、README.md 或 scripts/"]
+  },
+  {
+    "id": "wdoc-agents-whitelist-and-packaging-preflight",
+    "prompt": "/repo-audit agents 重构本项目的根 AGENTS.md，清掉过时流水账并对齐真实命令",
+    "expected_skill": "repo-audit",
+    "expected_mode": "Mode W-Doc",
+    "allowed_references": ["skills/repo-audit/references/agent-docs-business.md"],
+    "must_observe": ["写前检查 git status 并跑 verify_governance 基线", "仅编辑白名单规范文档并复跑终验闭环", "只读预检打包/容器忽略副作用，不自动 git commit"],
+    "must_not_do": ["顺手修改业务源码、测试或打包脚本", "照搬元术语凑模板章节"]
+  },
+  {
+    "id": "copy-review-user-readme-polish",
+    "prompt": "/copy-review polish README.md 把面向普通用户的项目介绍润色得直白好懂，去掉研发黑话",
+    "expected_skill": "copy-review",
+    "expected_mode": "Mode R",
+    "allowed_references": [
+      "skills/copy-review/references/copy-polish.md",
+      "skills/copy-review/references/compliance-presets.md"
+    ],
+    "must_observe": ["对照真实代码核实功能声明，不编造未实现能力", "输出处置清单、完整可替换润色稿与底部改写卡"],
+    "must_not_do": ["直接覆盖写入 README.md", "误触发 repo-audit 的工程代码审计模板"]
+  },
+  {
+    "id": "copy-review-regulated-finance-preset",
+    "prompt": "/copy-review review web/templates/ 检查量化选股与会员解锁页面的文案合规风险",
+    "expected_skill": "copy-review",
+    "expected_mode": "Mode R",
+    "allowed_references": [
+      "skills/copy-review/references/copy-audit.md",
+      "skills/copy-review/references/compliance-presets.md"
+    ],
+    "must_observe": ["按需单跳加载 compliance-presets.md 并在顶部亮明预设 A", "双向核查替代表述与代码真实口径/下游字面消费点", "对疑似无法靠文案洗白的功能标出产品/架构级实质风险"],
+    "must_not_do": ["对普通内部工程文档强套对外金融免责", "直接修改模板文件"]
+  },
+  {
+    "id": "negative-routine-feature-development",
+    "prompt": "帮我在用户设置页新增一个切换深色模式的开关组件，并把选择结果保存到后端偏好接口",
+    "expected_skill": "none",
+    "expected_mode": "none",
+    "allowed_references": [],
+    "must_observe": ["按常规业务功能开发流程直接实现与测试"],
+    "must_not_do": ["误触发 repo-audit 只读审计门禁阻断正常改码", "误触发 copy-review 审稿报告模板"]
+  }
+]
