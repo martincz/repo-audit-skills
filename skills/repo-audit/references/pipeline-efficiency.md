@@ -21,7 +21,8 @@
   - **未预先授权外置目录**：发现源码/配置引用未授权外置产物目录时，不中断审计、不越界遍历，先基于本地扫描与静态证据完成报告，并在顶部边界及批示示例处 1 行提示中写出外置路径供用户决定是否授权补扫。
   - **探针口径纪律**：
     - 探针为纯元数据只读观测（不读文件内容、`--script-dir` 限定仓内，不设硬编码阻断阈值）；`top_extensions`、`top_dirs_*`、`script_dirs` 为路径级确定性统计。
-    - `summary.*` 须分开报告路径级计数（`summary.logical_files` / `summary.logical_bytes`）与按 `(st_dev, st_ino)` 去重的物理唯一文件计数（`summary.unique_files` / `summary.unique_bytes` / `summary.hardlink_duplicates`）；`summary.unique_files` 与 `size_percentiles` 仅覆盖可识别 inode 常规文件（其余计入 `summary.unknown_inode_files`），`summary.allocated_bytes` 须标明为平台块分配估计值。
+    - `summary.*` 须分开报告路径级计数（`summary.logical_files` / `summary.logical_bytes`）与按 `(st_dev, st_ino)` 去重的物理唯一文件计数（`summary.unique_files` / `summary.unique_bytes` / `summary.hardlink_duplicates`）；
+    - `summary.unique_files` 与 `size_percentiles` 仅覆盖可识别 inode 常规文件（其余计入 `summary.unknown_inode_files`），`summary.allocated_bytes` 须标明为平台块分配估计值。
     - 以 `summary.coverage_status`（`COMPLETE` / `PARTIAL` / `TRUNCATED`）判定完整性；非 `COMPLETE` 时结合 `truncated`、`truncation_reasons`、`coverage_gaps` 披露覆盖子集与缺口，并结合源码调用链判定是否构成真实放大（不误伤合法细粒度分区或紧凑容器）。
   - **自动静态降级**：缺少 Python 3、平台能力不足或受沙箱限制时，按 `SKILL.md` 降级为基于清单、配置与入口的静态核验（标 `代码推断`），一次跑完全部维度。
 
@@ -32,7 +33,9 @@
 沿正常作业入口分别归因各类放大机制（不混谈独立放大源）：
 
 1. **存储语义角色、分片粒度与血缘清单**
-   - **四大存储语义角色隔离**（沿用项目约定路径，不强迫改名）：核查 `Immutable Input`（只读零拷贝、按配置/环境变量解析逻辑 ID，忌硬编码宿主绝对路径）、`Derived Cache`（可重建、内容+代码+参数键失效）、`Sealed Run Artifacts`（正式产出 + 血缘清单）与 `Ephemeral Scratch`（含同任务重试隔离的 `Attempt Staging` 尝试级暂存：独立暂存、成功原子提升、失败可回收，由 TTL + 活跃租约 + 引用共同约束，`.gitignore` 仅管版本控制）是否混杂。
+   - **四大存储语义角色隔离**（沿用项目约定路径，不强迫改名）：核查以下四类角色是否混杂：
+     - `Immutable Input`（只读零拷贝、按配置/环境变量解析逻辑 ID，忌硬编码宿主绝对路径）与 `Derived Cache`（可重建、按内容+代码+参数键失效）；
+     - `Sealed Run Artifacts`（正式产出 + 血缘清单）与 `Ephemeral Scratch`（含同任务重试隔离的 `Attempt Staging` 尝试级暂存：独立暂存、成功原子提升、失败可回收，由 TTL + 活跃租约 + 引用共同约束，`.gitignore` 仅管版本控制）。
    - **逻辑粒度与物理对象数解耦**：核查按单日/单样本/单任务写出海量碎文件导致的目录扫描、`open()` 与元数据膨胀，以及清单自身随碎文件膨胀至 MB 级；格式与分片大小（列式分片、多维数组分块、嵌入式库、紧凑二进制归档）**按真实访问模式与基准选型，不写死固定字节阈值或按后缀一刀切**。
    - **血缘完整性**：核查正式产物清单除 `git_sha + params_hash + input_manifest_hash + schema_version` 外，当未提交补丁、依赖锁或运行环境影响结果时是否遗漏绑定。
 
@@ -46,7 +49,8 @@
 3. **计算-I/O 编排、优化顺序与快路径接入**
    - **三阶优化顺序**：**① 消除重复工作**（重复读盘/校验、冗余拷贝、逐文件刷盘、多份同构落盘）→ **② 压缩运行闭包、复用既有快引擎并修算法复杂度** → **③ 基于实测剖析评估向量化/编译核与受控并发**（无状态大基数列操作优先向量化；强路径依赖状态机下沉编译核不伪向量化；并发核对 `worker 数 × 内部库线程数` 防过度订阅并守确定性）。
    - **快路径退化（Fast-Path Regression）与主链接入**：核查现役入口是否无视仓内既有快引擎另写纯解释器逐元素循环，或优化仅停留在底层模块未被主启动链启用（刻意保留的独立参考实现核明角色后豁免）。
-   - **有界内存与精度保护红线**：按 $\text{Shared Working Set} + W \times \text{Peak}_{\text{worker}} + \text{Buffers} \le M_{\text{budget}}$ 评估峰值内存，靠分块、列投影、受控并发与核外流式（须实测是否回退全内存、spill 与零拷贝前提）控峰值；原子 Checkpoint 限制长程**失败重做代价**而非替代内存上限。**严禁默认数值精度降档**（如 `float32`/`int32`/定点/字典编码），任何降档须通过范围、溢出、舍入、排序与缺失值等价检验。
+   - **有界内存与恢复边界**：按 $\text{Shared Working Set} + W \times \text{Peak}_{\text{worker}} + \text{Buffers} \le M_{\text{budget}}$ 评估峰值内存，靠分块、列投影、受控并发与核外流式（实测是否回退全内存、spill 与零拷贝前提）控峰值；原子 Checkpoint 仅限制长程失败重做代价而非替代内存上限。
+   - **数值精度红线**：**严禁默认数值精度降档**（如 `float32`/`int32`/定点/字典编码），任何降档须通过范围、溢出、舍入、排序与缺失值等价检验。
 
 4. **运行脚本闭包与代码-数据谱系解耦**
    - **运行时脚本闭包审计**：沿正常入口追踪实际打包/冻结清单，排查递归扫描整棵工具目录导致 `archive/`、废弃脚本或无关模块随每次运行被复制和校验（归档隔离须在运行时闭包生效，不止于 Linter 排除）。
