@@ -15,9 +15,9 @@ Checks:
      optional 'metadata' (mapping), standard agentskills.io keys check, and generic < 500 lines
      body budget warning.
 2. Codex sidecar agents/openai.yaml (if present):
-   - Nested interface/policy YAML validation, interface.short_description length (25-64 chars),
-     interface.default_prompt '$<skill-name>' check, and strict unquoted YAML boolean check
-     for policy.allow_implicit_invocation.
+   - Nested interface/policy YAML validation, interface.display_name non-empty string check,
+     interface.short_description length (25-64 chars), interface.default_prompt '$<skill-name>'
+     check, and strict unquoted YAML boolean check for policy.allow_implicit_invocation.
 3. Markdown governance & skill docs (discovered via pruned relative walk plus each SKILL.md's
    skill directory, even in standalone single-skill repos without a 'skills/' parent; optional
    --paths / --exclude flags narrow validation to whitelist targets or skip literal path prefixes
@@ -1071,6 +1071,18 @@ def check_openai_sidecar(
                 f"{sc_rel}: 'interface' section must be a YAML mapping, got {_yaml_type_name(interface)}"
             )
         else:
+            if "display_name" in interface:
+                raw_dname = interface["display_name"]
+                if raw_dname is None:
+                    warnings.append(f"{sc_rel}: interface.display_name is empty")
+                elif not isinstance(raw_dname, str):
+                    errors.append(
+                        f"{sc_rel}: interface.display_name must be a string, "
+                        f"got {_yaml_type_name(raw_dname)}"
+                    )
+                elif not raw_dname.strip():
+                    warnings.append(f"{sc_rel}: interface.display_name is empty")
+
             if "short_description" in interface:
                 raw_sdesc = interface["short_description"]
                 if raw_sdesc is None:
@@ -1097,11 +1109,20 @@ def check_openai_sidecar(
                         warnings.append(
                             f"{sc_rel}: interface.default_prompt is empty and omits '${skill_name}'"
                         )
+                    else:
+                        warnings.append(f"{sc_rel}: interface.default_prompt is empty")
                 elif not isinstance(raw_prompt, str):
                     errors.append(
                         f"{sc_rel}: interface.default_prompt must be a string, "
                         f"got {_yaml_type_name(raw_prompt)}"
                     )
+                elif not raw_prompt.strip():
+                    if skill_name:
+                        warnings.append(
+                            f"{sc_rel}: interface.default_prompt is empty and omits '${skill_name}'"
+                        )
+                    else:
+                        warnings.append(f"{sc_rel}: interface.default_prompt is empty")
                 elif skill_name:
                     token_re = re.compile(rf"\${re.escape(skill_name)}(?![A-Za-z0-9_-])")
                     if not token_re.search(raw_prompt):
