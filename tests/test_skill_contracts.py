@@ -78,6 +78,7 @@ class SkillContractsTests(unittest.TestCase):
 
             for md_file in [skill_md, *sorted(actual_refs)]:
                 md_text = md_file.read_text(encoding="utf-8")
+                self.assertEqual(sum(1 for ln in md_text.splitlines() if len(ln) >= 300), 0, md_file)
                 stripped = vg._strip_fenced_code_blocks(md_text)
                 expected_tags = (
                     ["permission_gate", "execution_protocol", "output_contract", "completion_criteria"]
