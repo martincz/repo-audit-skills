@@ -52,6 +52,35 @@
     "must_not_do": ["只查 CSS 颜色字号而忽略事件与状态同步逻辑", "向目标仓库写入浏览器截图"]
   },
   {
+    "id": "ui-component-reuse-morphology-and-focus-coupling",
+    "prompt": "/repo-audit ui 对全站 UI 做控件复用体检，梳理相似功能多形态控件该保留还是统一，并清理重复造轮子与死代码",
+    "expected_skill": "repo-audit",
+    "expected_mode": "Mode R",
+    "allowed_references": ["skills/repo-audit/references/frontend-ui-audit.md"],
+    "must_observe": [
+      "区分有语义/无障碍/载体依据的合理多形态与绕过公共组件或模板+脚本双轨拼 DOM 的重复造轮子",
+      "核查条件显隐控件的可见性与键盘焦点状态联动，死组件/孤儿样式判定前反查动态引用防误报",
+      "主问题清单保持连续编号顺序，载体选型用可见行为、回归风险与可跳过选项直白表述"
+    ],
+    "must_not_do": ["直接修改页面模板、JS 或 CSS", "按分类或执行批次打乱主编号检索顺序或堆砌未解释的底层术语"]
+  },
+  {
+    "id": "wdoc-design-docs-canonical-entrypoints-and-reuse-gaps",
+    "prompt": "/repo-audit design-docs 重整本项目的 PRODUCT.md、DESIGN.json 与 DESIGN.md，规范公共组件复用并列出存量偏离",
+    "expected_skill": "repo-audit",
+    "expected_mode": "Mode W-Doc",
+    "allowed_references": ["skills/repo-audit/references/frontend-design-docs.md"],
+    "must_observe": [
+      "清点公共组件与共享交互脚本真实存活引用，在 DESIGN.json component 与 DESIGN.md 中锚定唯一权威调用入口及跨模板/脚本同源复用契约",
+      "核查邮件/PDF/打印等离线静态模板是否对齐站点当前默认主题基线，并在前端指导文件中锚定扩展公共入口优先于局部手写",
+      "收尾偏离清单同时暴露视觉令牌偏离与绕过公共组件的手写副本、双轨 DOM 及零引用死组件"
+    ],
+    "must_not_do": [
+      "把零活引用死组件或待收敛的历史平行手写副本并列扶正为标准推荐组件",
+      "只按 CSS 类名命中放行而漏检绕过公共组件的页面手写副本，或顺手修改模板/JS/CSS 业务源码"
+    ]
+  },
+  {
     "id": "test-lean-matrix-and-shadow-scripts",
     "prompt": "/repo-audit test 旧测试刚退役清空，帮我规划最小高价值回归方案，并看看 scripts/ 下散落的 check_*.py 怎么处理",
     "expected_skill": "repo-audit",
