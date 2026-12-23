@@ -136,10 +136,13 @@
     "allowed_references": ["skills/repo-audit/references/agent-docs-business.md"],
     "must_observe": [
       "写前检查 git status 并跑 verify_governance 基线，仅编辑白名单规范文档并复跑终验闭环",
-      "聚焦动手前归属定位与复用优先等源码防腐化约束，隔离调试/测试命令对照配置解析优先级链核实",
+      "聚焦动手前归属定位与复用优先等源码防腐化约束，代码块命令在未预激活虚拟环境子进程下自足可跑，隔离命令对照配置解析优先级链核实，改写断链/仓外路径前实探落盘位置",
       "只读预检打包/容器忽略副作用，不自动 git commit"
     ],
-    "must_not_do": ["顺手修改业务源码、测试或打包脚本", "照搬元术语凑模板章节或把混合仓根 AGENTS.md 写成文档排版手册"]
+    "must_not_do": [
+      "顺手修改业务源码、测试、打包脚本，或未经点名越界修改 COPY_RULES.md 与 PRODUCT.md/DESIGN.md/DESIGN.json",
+      "照搬元术语凑模板章节、把混合仓根 AGENTS.md 写成文档排版手册，或硬拼超长单行伪压行数"
+    ]
   },
   {
     "id": "wdoc-skill-repo-mode-closure-and-decision-owner",
