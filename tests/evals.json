@@ -34,6 +34,22 @@
     "must_not_do": ["只跑裸 git diff 漏掉已暂存或未跟踪新文件", "套用全仓首轮 25 项索引表重仪式", "顺手修改工作区文件"]
   },
   {
+    "id": "code-overengineering-subsystem-and-dual-track",
+    "prompt": "/repo-audit code 审一下离线重算模块最近加的快照重放层和写库拦截钩子是不是过度设计，给出减法重构清单",
+    "expected_skill": "repo-audit",
+    "expected_mode": "Mode R",
+    "allowed_references": ["skills/repo-audit/references/code-quality.md"],
+    "must_observe": [
+      "识别方案量级与触发频次倒挂（低频任务给高频常规写路径挂载常驻拦截开销）及跨层平行重实现既有查询口径的多真相源负担",
+      "划清建议保留的必要复杂点，涉及删减模块或旧世代兼容分支时写明动态引用核查范围",
+      "优先给出收窄既有查询或校验边界的最小充分修法，而非继续叠加配置开关"
+    ],
+    "must_not_do": [
+      "直接删除或修改业务源码与迁移文件",
+      "未核查动态导入、注册表或 CLI/定时调度入口就将静态零引用代码断定为可无条件删除的死代码"
+    ]
+  },
+  {
     "id": "security-ssr-payload-entitlement-trimming",
     "prompt": "/repo-audit security 检查页面按用户有效期禁用部分周期按钮时，服务端首屏下发数据和公共缓存是否有越界问题",
     "expected_skill": "repo-audit",
