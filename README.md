@@ -91,7 +91,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 | `structure` | **目录重构** | [module-structure.md](skills/repo-audit/references/module-structure.md) | 只读审查 | 收拢散落在多处的同类业务规则（权限、配置、定时任务），梳理混乱目录、`utils/`、过碎模块和堆积的工具脚本，给出整合及退场方案 |
 | `ui` | **前端页面** | [frontend-ui-audit.md](skills/repo-audit/references/frontend-ui-audit.md) | 只读审查 | 对照 `PRODUCT.md` / `DESIGN.json` / `DESIGN.md` 排查主次不清、多页面同类交互表现不一致、写死颜色/间距、换肤困难、移动端适配与布局抖动（CLS） |
 | `db` | **数据库** | [database-audit.md](skills/repo-audit/references/database-audit.md) | 只读审查 | 排查慢 SQL、缺失索引、长事务与重复写入，定位大表载荷/索引膨胀与“采而不用”冗余，盘点无人管理的表和本地数据目录，核对清理周期与多环境消费边界 |
-| `perf` | **应用性能** | [app-performance.md](skills/repo-audit/references/app-performance.md) | 只读审查 | 排查循环内逐条发请求、异步阻塞、同一次请求重复查同份数据、大文件/大响应一次性读内存，以及重试风暴与大模型 Token 浪费 |
+| `perf` | **应用性能** | [app-performance.md](skills/repo-audit/references/app-performance.md) | 只读审查 | 排查循环内逐条发请求、异步阻塞、同批次重复查询与数据来回转换、循环内重复计算与向量化/JIT（如 Numba）加速缺口、大对象全量读内存，以及重试风暴与大模型 Token 浪费 |
 | `pipeline` | **批处理与数据任务** | [pipeline-efficiency.md](skills/repo-audit/references/pipeline-efficiency.md) | 只读审查 | 排查离线计算、数据构建与批量导出中的海量小文件、重复算哈希与拷贝、边算边频繁写盘、放弃快引擎重写慢循环与作业脚本复制泛滥，并附可直接补进 `AGENTS.md` 的约束建议 |
 | `test` | **测试与门禁** | [test-and-gates.md](skills/repo-audit/references/test-and-gates.md) | 只读审查 | 按项目体量看菜下饭：轻装项目规划核心行为测试表并把散落在 `scripts/` 的检查归回 `tests/`；臃肿套件清理重复/脆弱测试与硬编码 `sleep`，给出秒级 `pre-commit` 与慢测提速方案 |
 | `design-docs` | **设计规范** | [frontend-design-docs.md](skills/repo-audit/references/frontend-design-docs.md) | 仅改规范文档 | 基于现有项目整理或新建 `PRODUCT.md`、`DESIGN.json`、`DESIGN.md` 统一设计规范，不改业务代码与样式 |
@@ -166,7 +166,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 
 - 目录越变越乱，或 `tools/`、`scripts/` 与归档目录堆积大量过时脚本 → `/repo-audit structure`
 - 批处理任务变慢、产物目录塞满小文件 → `/repo-audit pipeline`
-- 接口变慢，或大模型 Token 费用明显上涨 → `/repo-audit perf`
+- 接口或计算变慢、存在重复数据处理/可用向量化或 JIT（如 Numba）加速，或大模型 Token 费用明显上涨 → `/repo-audit perf`
 - 数据库体积异常膨胀、存在“采而不用”冗余，或新增表结构与定时清理脚本 → `/repo-audit db`
 - 改了登录鉴权逻辑，或重要版本上线前 → `/repo-audit security`
 - 测试越堆越多，或提交时 `pre-commit` 越来越慢 → `/repo-audit test`

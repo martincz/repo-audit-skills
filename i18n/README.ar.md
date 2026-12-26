@@ -91,7 +91,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 | `structure` | **بنية الوحدات** | [module-structure.md](../skills/repo-audit/references/module-structure.md) | قراءة فقط | توحيد القواعد المشتركة المبعثرة (الصلاحيات، الإعدادات، جدولة المهام)، وترتيب المجلدات و`utils/` والملفات المفتّتة والسكربتات المتراكمة مع خطة دمج أو أرشفة أو إخراج من الخدمة |
 | `ui` | **واجهة المستخدم** | [frontend-ui-audit.md](../skills/repo-audit/references/frontend-ui-audit.md) | قراءة فقط | انقلاب التسلسل البصري، واتساق سلوك التفاعل عبر الصفحات، وتداخل البطاقات، والألوان والمسافات الثابتة، والسمات، والاستجابة، وإمكانية الوصول وCLS مقارنة بـ `PRODUCT.md`/`DESIGN.json`/`DESIGN.md` |
 | `db` | **قواعد البيانات** | [database-audit.md](../skills/repo-audit/references/database-audit.md) | قراءة فقط | استعلامات SQL البطيئة، الفهارس المفقودة، المعاملات الطويلة، التكرار الآمن، تضخّم الجداول/الفهارس، البيانات المجمّعة دون استهلاك، الجداول/المجلدات غير المدارة وفترات الاحتفاظ عبر البيئات |
-| `perf` | **أداء التطبيق** | [app-performance.md](../skills/repo-audit/references/app-performance.md) | قراءة فقط | حلقات N+1 للشبكة وقواعد البيانات، حظر حلقة الأحداث، الاستعلامات المكررة، تحميل الملفات الضخمة في الذاكرة، عواصف إعادة المحاولة وهدر توكنات LLM |
+| `perf` | **أداء التطبيق** | [app-performance.md](../skills/repo-audit/references/app-performance.md) | قراءة فقط | حلقات N+1 للشبكة وقواعد البيانات، حظر حلقة الأحداث، الاستعلامات والتحويلات المتكررة داخل الدفعات، إعادة الحساب غير المتغير في الحلقات وفرص التسريع بالمتجهات/JIT (مثل Numba)، تحميل الملفات الضخمة في الذاكرة، عواصف إعادة المحاولة وهدر توكنات LLM |
 | `pipeline` | **المعالجة الدفعية والبيانات** | [pipeline-efficiency.md](../skills/repo-audit/references/pipeline-efficiency.md) | قراءة فقط | تضخّم الملفات الصغيرة، تكرار التجزئة والنسخ، الكتابة المتكررة على القرص، تجاوز المحركات السريعة، تكرار سكربتات المهام الدفعية ومقترحات موجزة لـ `AGENTS.md` |
 | `test` | **الاختبارات والبوابات** | [test-and-gates.md](../skills/repo-audit/references/test-and-gates.md) | قراءة فقط | نهج يناسب حجم المشروع: مصفوفة مختصرة للسلوكيات الأساسية وضم فحوصات `scripts/` المبعثرة إلى `tests/` للمشاريع الخفيفة، أو تقليم الاختبارات الهشّة والبطيئة وتسريع `pre-commit` للمجموعات الضخمة |
 | `design-docs` | **مواصفات التصميم** | [frontend-design-docs.md](../skills/repo-audit/references/frontend-design-docs.md) | وثائق فقط | إنشاء أو توحيد `PRODUCT.md` و`DESIGN.json` و`DESIGN.md` من المشروع الفعلي دون المساس بالشيفرة أو CSS |
@@ -164,7 +164,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 
 - فوضى في المجلدات أو تراكم سكربتات قديمة في `tools/` أو `scripts/` أو الأرشيف → `/repo-audit structure`
 - تباطؤ المهام الدفعية أو امتلاء القرص بملفات صغيرة → `/repo-audit pipeline`
-- ارتفاع زمن استجابة API أو تكلفة توكنات LLM → `/repo-audit perf`
+- تباطؤ استجابة API أو الحسابات، أو تكرار تحويل/حساب البيانات (مع فرص تسريع بالمتجهات أو Numba)، أو ارتفاع تكلفة توكنات LLM → `/repo-audit perf`
 - تضخّم حجم قاعدة البيانات أو جمع بيانات غير مستهلكة أو ترحيل جداول ومهام تنظيف → `/repo-audit db`
 - تعديل المصادقة أو المراجعة قبل إصدار رئيسي → `/repo-audit security`
 - تضخّم الاختبارات أو بطء `pre-commit` → `/repo-audit test`

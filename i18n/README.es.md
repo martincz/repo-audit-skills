@@ -91,7 +91,7 @@ Usa `/repo-audit` o `/copy-review` en clientes con comandos de barra; en **OpenA
 | `structure` | **Estructura de módulos** | [module-structure.md](../skills/repo-audit/references/module-structure.md) | Solo lectura | Unificar reglas transversales dispersas (permisos, configuración, tareas programadas), ordenar directorios, `utils/` inflados, microarchivos y scripts acumulados para proponer integración, archivo o retirada |
 | `ui` | **Interfaz frontend** | [frontend-ui-audit.md](../skills/repo-audit/references/frontend-ui-audit.md) | Solo lectura | Jerarquía visual invertida, coherencia de interacciones entre páginas, tarjetas anidadas, colores/espaciados fijos, temas, diseño adaptable, accesibilidad y CLS frente a `PRODUCT.md`/`DESIGN.json`/`DESIGN.md` |
 | `db` | **Base de datos y ciclo de vida** | [database-audit.md](../skills/repo-audit/references/database-audit.md) | Solo lectura | Consultas lentas, índices faltantes, transacciones largas, idempotencia, inflación de tablas/índices, datos recopilados sin consumo, tablas/directorios sin dueño y ventanas de retención multientorno |
-| `perf` | **Rendimiento de app** | [app-performance.md](../skills/repo-audit/references/app-performance.md) | Solo lectura | Bucles N+1 de red/BD, bloqueo del event loop, consultas duplicadas, cargas completas en memoria, tormentas de reintentos y gasto innecesario de tokens LLM |
+| `perf` | **Rendimiento de app** | [app-performance.md](../skills/repo-audit/references/app-performance.md) | Solo lectura | Bucles N+1 de red/BD, bloqueo del event loop, consultas y conversiones redundantes en lote, recálculo invariante en bucles y brechas de vectorización/JIT (p. ej., Numba), cargas completas en memoria, tormentas de reintentos y gasto innecesario de tokens LLM |
 | `pipeline` | **Procesos por lotes y datos** | [pipeline-efficiency.md](../skills/repo-audit/references/pipeline-efficiency.md) | Solo lectura | Explosión de archivos pequeños, hash/copias repetidas, escrituras excesivas, abandono de motores rápidos, duplicación de scripts por lotes y sugerencias concisas para `AGENTS.md` |
 | `test` | **Pruebas y controles** | [test-and-gates.md](../skills/repo-audit/references/test-and-gates.md) | Solo lectura | Gobernanza adaptada al tamaño: matrices compactas de contratos clave y reunificación de scripts sueltos en `tests/` para proyectos ligeros, o limpieza de pruebas frágiles/duplicadas y aceleración de `pre-commit` para suites pesadas |
 | `design-docs` | **Guías de diseño** | [frontend-design-docs.md](../skills/repo-audit/references/frontend-design-docs.md) | Solo docs | Crear o unificar `PRODUCT.md`, `DESIGN.json` y `DESIGN.md` a partir del proyecto sin tocar código ni CSS |
@@ -164,7 +164,7 @@ En el desarrollo rutinario no hace falta invocar estas habilidades manualmente; 
 
 - Directorios desordenados o scripts obsoletos acumulados en `tools/`, `scripts/` o carpetas de archivo → `/repo-audit structure`
 - Procesos por lotes lentos o saturados de archivos pequeños → `/repo-audit pipeline`
-- Aumento de latencia o de consumo de tokens LLM → `/repo-audit perf`
+- Aumento de latencia en API o cálculo, conversiones/cálculos repetidos (u oportunidades de vectorización/Numba) o de consumo de tokens LLM → `/repo-audit perf`
 - Crecimiento excesivo de la base de datos, datos recopilados sin uso, migraciones de esquema o tareas de purga → `/repo-audit db`
 - Cambios en autenticación o revisión previa a un lanzamiento → `/repo-audit security`
 - Pruebas lentas o `pre-commit` pesado → `/repo-audit test`

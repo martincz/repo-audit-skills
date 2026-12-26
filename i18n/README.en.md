@@ -91,7 +91,7 @@ Use `/repo-audit` or `/copy-review` in slash-command clients; in **OpenAI Codex*
 | `structure` | **Module Structure** | [module-structure.md](../skills/repo-audit/references/module-structure.md) | Read-only | Converging scattered cross-cutting rules (permissions, config, job scheduling), untangling cluttered directories, bloated `utils/`, micro-files, and accumulated tool scripts into clean consolidation or retirement blueprints |
 | `ui` | **Frontend UI/UX** | [frontend-ui-audit.md](../skills/repo-audit/references/frontend-ui-audit.md) | Read-only | Visual hierarchy inversions, cross-page interactive behavior drift, nested-card clutter, hardcoded colors/spacing, themeability, responsive layout, accessibility, and CLS against `PRODUCT.md`/`DESIGN.json`/`DESIGN.md` |
 | `db` | **Database & Lifecycle** | [database-audit.md](../skills/repo-audit/references/database-audit.md) | Read-only | Slow SQL, missing indexes, long transactions, idempotency, large-table/index bloat, collected-but-unconsumed waste, unmanaged tables/dirs, and multi-environment retention vs. lookback windows |
-| `perf` | **App Performance** | [app-performance.md](../skills/repo-audit/references/app-performance.md) | Read-only | N+1 remote/DB loops, event-loop blocking, duplicate queries, full-file memory loads, retry storms, and LLM token/cache waste |
+| `perf` | **App Performance** | [app-performance.md](../skills/repo-audit/references/app-performance.md) | Read-only | N+1 remote/DB loops, event-loop blocking, redundant in-batch queries & serialization roundtrips, loop-invariant recomputation & vectorization/JIT (e.g., Numba) kernel gaps, full-file memory loads, retry storms, and LLM token/cache waste |
 | `pipeline` | **Batch & Data Pipelines** | [pipeline-efficiency.md](../skills/repo-audit/references/pipeline-efficiency.md) | Read-only | Small-file explosion, repeated hashing/copying, chatty disk writes, bypassing fast engines, batch script duplication, plus concise read-only `AGENTS.md` guardrail suggestions |
 | `test` | **Tests & Gates** | [test-and-gates.md](../skills/repo-audit/references/test-and-gates.md) | Read-only | Right-sized test governance: compact core behavior matrices and consolidating scattered `scripts/` checks for lean repos, or pruning brittle AI test bloat, sleeps, and slow gates for large suites |
 | `design-docs` | **Design Specs** | [frontend-design-docs.md](../skills/repo-audit/references/frontend-design-docs.md) | Docs only | Create or standardize `PRODUCT.md`, `DESIGN.json`, and `DESIGN.md` from the live repo without editing app code or CSS |
@@ -166,7 +166,7 @@ Routine feature coding does not require running these skills—rely on your `AGE
 
 - Cluttered directories or stale scripts piling up in `tools/`, `scripts/`, or archive folders → `/repo-audit structure`
 - Batch jobs slowing down or flooding disk with tiny files → `/repo-audit pipeline`
-- API latency or LLM token bills climbing → `/repo-audit perf`
+- API or compute hot paths slowing down, redundant data conversions/calculations (or vectorization/Numba opportunities), or LLM token bills climbing → `/repo-audit perf`
 - Database storage bloat, collected-but-unconsumed data, schema migrations, or new retention jobs → `/repo-audit db`
 - Auth changes or major release sign-off → `/repo-audit security`
 - Bloated test suites or sluggish `pre-commit` hooks → `/repo-audit test`
