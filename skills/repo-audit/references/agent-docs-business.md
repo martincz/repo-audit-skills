@@ -24,7 +24,7 @@
 2. **第 2 层 · 嵌套 `AGENTS.md` 与路径规则（按目录渐进加载）**：多子系统或 Monorepo 将模块专属规则下沉至子目录 `AGENTS.md`（如 `web/AGENTS.md`、`tools/AGENTS.md`）或 `.agents/rules/`、`.claude/rules/` 路径作用域规则，避免无关规则污染其他模块。
 3. **第 3 层 · 项目级 Skills（按任务按需触发）**：多步骤重复工作流（发布、迁移、专项研发流程）下沉至 `.agents/skills/<name>/SKILL.md`；
    - 符合 `agentskills.io`（`name` 与目录同名 ≤64 字符、`description` ≤1024 字符写清正负触发、根 `<500` 行、1 层 `references/` 与 `<skill-dir>/scripts/`），重型高风险流程借 `agents/openai.yaml` 的 `policy.allow_implicit_invocation: false` 限制误触。
-4. **第 4 层 · 机械门禁与 Hooks（零例外确定性强制）**：`AGENTS.md` 是**建议性上下文**而非安全沙箱。凡零例外硬要求（代码格式、Lint、分层依赖、凭据拦截、禁跑命令）优先交由 Linter、结构单测、`pre-commit`、CI 或 CLI Hooks（如 `PreToolUse`）硬执行，**不用长篇散文替代机械检查**。
+4. **第 4 层 · 机械门禁与 Hooks（零例外确定性强制）**：`AGENTS.md` 是**建议性上下文**而非安全沙箱。凡零例外硬要求（格式、Lint、分层依赖、凭据拦截、禁跑命令）优先交由 Linter、结构单测、`pre-commit`、CI 或 CLI Hooks 硬执行，**不用散文替代机械检查**；已被门禁确定性拦截的细则在 `AGENTS.md` 仅留门禁入口或一句定性边界，不重复铺陈。
 
 ### B. 「不可自行推断 + 事前防腐化」准入测试与四大反模式禁区
 根 `AGENTS.md` 的核心定位是**事前预防工程腐化、引导动手前做出正确设计选择**。写入或保留规则须同时满足：*① 删掉后模型无法从源码、清单或报错自行推断，且既有条款无法直接或经原位归纳覆盖；② 即使命令或参数改名，仍能帮下次改动提前找准归属、避免叠补丁或重复造轮子（精确门禁命令与安全红线除外）*——否则**删除、归并原条款或下沉**。明确避免四类膨胀反模式：
