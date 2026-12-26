@@ -13,7 +13,7 @@
   - 目录职责混乱、横切规则（权限/配置/调度）在多入口分散漂移、巨石文件、循环依赖，或工具/脚本与归档目录堆积失控 → `/repo-audit structure`
   - 全站样式割裂、视觉层级倒挂、跨页交互行为不一致或换肤困难 → `/repo-audit ui`（规范缺失或漂移可走 `/repo-audit design-docs`）
   - 慢 SQL、索引缺失、大表冗余膨胀、采而不用或数据生命周期隐患 → `/repo-audit db`
-  - 外部 API 串行阻塞、事件循环阻塞、内存或 LLM 配额浪费 → `/repo-audit perf`
+  - 外部 API 串行阻塞、事件循环阻塞、高频重复转换/计算、数值热核未加速、内存或 LLM 配额浪费 → `/repo-audit perf`
   - 产物型批处理/离线作业小文件爆发、重复校验/拷贝、快路径退化或脚本闭包失控 → `/repo-audit pipeline`
   - 测试套件臃肿缓慢、高危测试真空或钩子卡顿 → `/repo-audit test`
   - `AGENTS.md` / 项目级 Skills 漂移 → `/repo-audit agents`（Skills/多智能体框架交付仓转 `/repo-audit skill-repo`）

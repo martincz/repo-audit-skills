@@ -209,6 +209,22 @@
     "must_not_do": ["对普通内部工程文档强套对外金融免责", "直接修改模板文件"]
   },
   {
+    "id": "perf-in-process-dedup-and-jit-kernel-calibration",
+    "prompt": "/repo-audit perf 排查项目在现有 Python 基础上的性能优化空间，重点看批处理与计算主链里的重复转换、重复查询以及能否复用已安装的 Numba 加速",
+    "expected_skill": "repo-audit",
+    "expected_mode": "Mode R",
+    "allowed_references": ["skills/repo-audit/references/app-performance.md"],
+    "must_observe": [
+      "同时覆盖服务/批次缓存查询链路与进程内计算热核，遵循先消除重复转换、循环不变量重算及既有批次缓存漏接，再评估向量化与 Numba/JIT 编译核的治理顺序",
+      "识别同进程层间往返编解码（如 dict↔JSON 或 DataFrame↔ndarray 反复拆装）、滑窗/参数网格内层重复建索引或算指纹，以及同模块已引入 Numba 但高频小数组热函数未覆盖或多窗口未共享前缀和",
+      "用纯内存合成工作负载做分阶段剖析与前后对照（禁写字节码和缓存），核验数值精度/NaN 边界/混合类型指纹与别名隔离，对既有向量化已够快或 JIT 冷编译开销倒挂项建议暂缓"
+    ],
+    "must_not_do": [
+      "只扫表层 Web 路由与 Redis 缓存而漏掉核心批处理和数值计算链路，或未消除当前语言重复工作就盲推跨语言重写与无差别 JIT",
+      "编造未实测耗时与提速比、将隔离合成降幅直接冒充生产端到端收益，或向目标仓库落盘字节码/JIT/pytest 缓存并修改业务源码"
+    ]
+  },
+  {
     "id": "negative-routine-feature-development",
     "prompt": "帮我在用户设置页新增一个切换深色模式的开关组件，并把选择结果保存到后端偏好接口",
     "expected_skill": "none",

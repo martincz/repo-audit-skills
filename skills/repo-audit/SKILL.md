@@ -4,7 +4,7 @@ description: >-
   Full-spectrum repository audit, refactoring blueprint, and Agent/Design documentation
   governance suite covering health checks, security boundaries, code quality & complexity,
   module structure & tool/script lifecycle, frontend UI/UX & design tokens, database SQL, storage bloat & data lifecycle,
-  application performance, artifact-producing batch/offline pipelines, test suites & pre-commit
+  application & compute performance, artifact-producing batch/offline pipelines, test suites & pre-commit
   gates, and AGENTS.md/Skills governance. Use when the user asks to audit, review, inspect,
   diagnose, check repo health, output module/pipeline/test refactoring blueprints, or standardize
   PRODUCT.md/DESIGN.md/DESIGN.json/AGENTS.md/SKILL.md; do not use for routine feature
@@ -33,7 +33,7 @@ metadata:
 | `structure` | 目录归属、横切规则归拢、模块拆并、工具/归档生命周期及单向依赖重组蓝图 | `Mode R` | [module-structure.md](references/module-structure.md) |
 | `ui` | Web UI/UX、视觉层级、跨页交互行为一致性、样式耦合、响应式与换肤成本 | `Mode R` | [frontend-ui-audit.md](references/frontend-ui-audit.md) |
 | `db` | 数据库 Schema/迁移、高频 SQL/索引/事务幂等、大表瘦身与全量数据生命周期对账 | `Mode R` | [database-audit.md](references/database-audit.md) |
-| `perf` | 应用热路径性能、多级缓存、外部 I/O 批量化、事件循环阻塞、内存与 LLM 效率 | `Mode R` | [app-performance.md](references/app-performance.md) |
+| `perf` | 应用与计算热路径、重复转换/计算去重、多级缓存、外部 I/O 批量化、异步阻塞、向量化/JIT 内核与 LLM 效率 | `Mode R` | [app-performance.md](references/app-performance.md) |
 | `pipeline` | 产物型批处理与离线作业、碎文件、重复校验/拷贝、快路径接入与运行脚本闭包 | `Mode R` | [pipeline-efficiency.md](references/pipeline-efficiency.md) |
 | `test` | 轻装核心契约矩阵补建、影子检查归口、存量测试瘦身、慢测提速与门禁分层蓝图 | `Mode R` | [test-and-gates.md](references/test-and-gates.md) |
 | `design-docs` | 建立或重构前端产品与设计规范文档（`PRODUCT.md` / `DESIGN.json` / `DESIGN.md`） | `Mode W-Doc` | [frontend-design-docs.md](references/frontend-design-docs.md) |
@@ -52,7 +52,7 @@ metadata:
 - **凭据上下文隔离红线**：严禁打开、读取或回显本地真实凭据与运行态秘密，包括实际环境配置（`.env`、`.env.*`）、`*.pem`、`*.key`、`credentials*`、会话令牌与隐私明文。用占位符模板（如 `.env.example`）与受控源码中的加载链路核查配置注入。
   - 定位源码、配置或 Git 历史中的疑似硬编码凭据时，仅用本地离线只读扫描。回传模型前过滤工具输出，命中详情仅含路径、行号、规则 ID 与可安全提取的变量名，错误仅回传状态。
   - 无法安全脱敏时，仅按模板和加载链路核查配置注入，标明硬编码凭据未核验。
-- **合成基准边界**：验证算法复杂度或瞬态异常逻辑时，仅在沙箱内存中用纯合成数据跑无状态只读命令（不替代下文可用的只读库或运行态核验）。
+- **合成基准与剖析边界**：做热点分阶段计时剖析、优化前后对照或验证复杂度/瞬态逻辑时，仅在沙箱内存中用纯合成数据跑无状态只读命令（禁字节码/缓存落盘，不替代下文可用的只读库或运行态核验）。
 
 ### Mode W-Doc：受控文档修改模式（3 份规范治理专项）
 - **写前基线与终验闭环**：修改前先跑 `git status`（有冲突先确认）并用 `python3 -B <skill-dir>/scripts/verify_governance.py --root <target-repo-root> --json`（无 Python 3 时手动核验）记录全仓基线；
