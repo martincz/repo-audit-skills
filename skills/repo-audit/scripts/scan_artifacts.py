@@ -32,7 +32,7 @@ DEFAULT_TOP_N = 15
 MAX_GAP_SAMPLES = 20
 
 DEFAULT_EXCLUDE_DIRS: tuple[str, ...] = (
-    ".git", "node_modules", ".venv", "venv", "__pycache__",
+    ".git", ".serena", "node_modules", ".venv", "venv", "__pycache__",
     ".mypy_cache", ".pytest_cache", ".ruff_cache", ".tox",
 )
 DEFAULT_SCRIPT_DIR_NAMES = frozenset({"scripts", "tools", "bin", "jobs", "pipelines"})

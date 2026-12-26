@@ -71,6 +71,25 @@ class ScanArtifactsTests(unittest.TestCase):
                 self.assertEqual(rep["summary"]["coverage_status"], "PARTIAL")
                 self.assertGreaterEqual(rep["coverage_gaps"]["symlinks_skipped"], 1)
 
+    def test_default_and_custom_excluded_dirs_skip_serena_cache(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            (root / ".serena" / "cache" / "python").mkdir(parents=True)
+            (root / ".serena" / "cache" / "python" / "symbols.pkl").write_bytes(b"cache" * 32)
+            (root / "custom_cache").mkdir()
+            (root / "custom_cache" / "tmp.bin").write_bytes(b"tmp")
+            (root / "pipelines").mkdir()
+            (root / "pipelines" / "job.py").write_text("x = 1\n", encoding="utf-8")
+
+            rc, rep, err = self._run_json(["--root", str(root), "--exclude-dir", "custom_cache"])
+            self.assertEqual(rc, 0, err)
+            self.assertIn(".serena", rep["excluded_dirs"])
+            self.assertIn("custom_cache", rep["excluded_dirs"])
+            self.assertEqual(rep["summary"]["excluded_dirs_skipped"], 2)
+            self.assertEqual(rep["summary"]["logical_files"], 1)
+            self.assertEqual(rep["summary"]["unique_files"], 1)
+            self.assertEqual(rep["summary"]["coverage_status"], "COMPLETE")
+
     def test_truncation_script_dir_escape_and_capability_fallback(self) -> None:
         with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as ext:
             root = pathlib.Path(d)
