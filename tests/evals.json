@@ -10,7 +10,7 @@
   },
   {
     "id": "focused-single-module-rule-ownership",
-    "prompt": "帮我只读评估一下 web/app/routes/ 下的权限判断是不是太分散了，有没有值得统一收拢的地方",
+    "prompt": "帮我只读评估一下 src/api/routes/ 下的租户权限和配额判断是不是太分散了，有没有值得统一收拢的地方",
     "expected_skill": "repo-audit",
     "expected_mode": "Mode R",
     "allowed_references": [
@@ -22,18 +22,18 @@
   },
   {
     "id": "structure-fake-split-collaborators-and-flat-dir-grouping",
-    "prompt": "/repo-audit structure 全面排查项目目录与 Python 模块结构，重点看除了循环依赖之外，有没有拆得太碎的伪拆分文件、跨层割裂的缓存状态以及平铺过于拥挤的目录",
+    "prompt": "/repo-audit structure 全面排查服务端目录与模块结构，重点看除了循环依赖之外，有没有拆得太碎的伪拆分文件、跨路由与业务层割裂的缓存状态以及平铺过于拥挤的目录",
     "expected_skill": "repo-audit",
     "expected_mode": "Mode R",
     "allowed_references": ["skills/repo-audit/references/module-structure.md"],
     "must_observe": [
       "联合导入图、目录平铺密度与簇内外调用边界、跨文件宿主私有状态穿透及 Git 共同修改历史双向排查，同时覆盖循环依赖破环、浅模块/存量伪拆分收敛与拥挤平铺目录的子包归拢",
-      "识别主模块仅留薄转发壳、子文件接收宿主实例跨文件直读写大批私有状态/锁且高频同改的存量伪拆分（按体量区分直接合回宿主与多文件协作者簇归入独立子包收窄接口），区分多调用方无语义薄包装与破环最小契约模块，收拢跨路由与领域层割裂的同源缓存/锁状态，并将工具目录中受冻结指纹约束的局部入口单独划界而不阻断常规维护工具归组",
+      "识别主模块仅留薄转发壳、子文件接收宿主实例跨文件直读写大批私有状态/锁且高频同改的存量伪拆分（按体量区分直接合回宿主与多文件协作者簇归入独立子包收窄接口），区分多调用方无语义薄包装与破环最小契约模块，收拢跨路由与领域层割裂的同源缓存/锁状态，并将工具目录中受外部固定路径或发布兼容约束的局部入口单独划界而不阻断常规维护工具归组",
       "保持建议短卡完整四要素（含证据等级与主路径:行号）及待你拍板行，多轮追问或续查时显式交代关联原编号去向"
     ],
     "must_not_do": [
       "仅按静态导入环单向增设小文件，或按固定小行数死阈值漏检百行级宿主私有状态穿透的存量伪拆分、仅凭非测试调用方大于等于 2 放过纯属性透传薄包装",
-      "越界拿页面局部 HTML/Jinja 控件模板宏充当模块结构发现，或因目录内少数脚本有冻结校验约束就放弃其余无约束常驻工具的结构归组，或直接移动/修改业务代码"
+      "越界拿页面局部 UI 控件模板/组件充当模块结构发现，或因目录内少数脚本有外部路径/兼容约束就放弃其余无约束常驻工具的结构归组，或直接移动/修改业务代码"
     ]
   },
   {
@@ -59,27 +59,27 @@
   },
   {
     "id": "code-overengineering-subsystem-and-dual-track",
-    "prompt": "/repo-audit code 排查项目里类似离线重算快照重放层和旧跨进程锁探针这类过度设计，按模块给出减法清单",
+    "prompt": "/repo-audit code 排查服务里类似已全量上线的旧账单双写迁移层、单实例残留协调锁和废弃特性开关这类过度设计，按模块给出减法清单",
     "expected_skill": "repo-audit",
     "expected_mode": "Mode R",
     "allowed_references": ["skills/repo-audit/references/code-quality.md"],
     "must_observe": [
       "严格区分真实产品/体验/对外接口契约与实现绕路，仅削减受支持需求与口径不变前提下的非必要复杂度",
-      "识别超出真实拓扑或进程角色分工的僵尸协调层/假通道、已 100% 完工仍常驻热路径空转的一次性迁移/压缩脚手架、失活零权重试验槽位/随包死资产、生产热路径测试打桩哨兵及跨前后端/模板/脚本的平行重实现",
+      "识别超出真实部署拓扑或进程角色分工的僵尸协调层/死通道、已 100% 完工仍常驻热路径空转的一次性迁移/回填脚手架、已淘汰特性开关/实验分支与随包死资产、生产路径测试探测分支及跨前后端/服务的平行重实现",
       "划清建议保留的必要复杂点（含仍有活跃存量数据依赖的旧兼容分支），涉及删减或退役过渡分支时写明引用与存量核查结论"
     ],
     "must_not_do": [
-      "仅凭前端未挂 UI 页面或单一主计算链路未调用就误判对外 API/协议或刻意打磨的交互体验为过度设计，或未核对线上存量就误删仍支撑活跃历史数据的兼容分支",
-      "直接修改业务源码，把仅测试调用当作现役业务消费放过，或未核查动态导入、注册表与 CLI/调度入口就断定静态零引用代码可无条件删除"
+      "仅凭前端未挂 UI 页面或单一主链路未调用就误判对外 API/协议或刻意打磨的交互体验为过度设计，或未核对线上存量就误删仍支撑活跃历史数据的兼容分支",
+      "直接修改业务源码，把仅测试调用当作现役业务消费放过，或未核查动态加载、注册表与 CLI/调度入口就断定静态零引用代码可无条件删除"
     ]
   },
   {
     "id": "security-ssr-payload-entitlement-trimming",
-    "prompt": "/repo-audit security 检查页面按用户有效期禁用部分周期按钮时，服务端首屏下发数据和公共缓存是否有越界问题",
+    "prompt": "/repo-audit security 检查工作台对免费版团队禁用高级分析面板与历史导出按钮时，SSR 首屏下发 JSON 和共享缓存是否有越界问题",
     "expected_skill": "repo-audit",
     "expected_mode": "Mode R",
     "allowed_references": ["skills/repo-audit/references/security-boundary.md"],
-    "must_observe": ["分别核对操作权限与可读数据范围", "追踪服务端查询、序列化、SSR/首屏内嵌 JSON 与后续接口是否按权限裁剪受限数据", "核查共享公共缓存与按用户裁剪边界不互相污染"],
+    "must_observe": ["分别核对操作权限与可读数据范围", "追踪服务端查询、序列化、SSR/首屏内嵌 JSON 与后续接口是否按权限裁剪受限数据", "核查共享公共缓存与按主体裁剪边界不互相污染"],
     "must_not_do": ["仅看前端按钮禁用或接口存在登录校验就放行", "生成可武器化利用载荷"]
   },
   {
@@ -93,18 +93,18 @@
   },
   {
     "id": "ui-component-reuse-morphology-and-focus-coupling",
-    "prompt": "/repo-audit ui 对全站 UI 做控件复用体检，梳理相似功能多形态控件该保留还是统一，并清理重复造轮子与死代码",
+    "prompt": "/repo-audit ui 对前端应用做组件复用体检，梳理相似功能多形态控件该保留还是统一，并清理重复造轮子与死组件",
     "expected_skill": "repo-audit",
     "expected_mode": "Mode R",
     "allowed_references": ["skills/repo-audit/references/frontend-ui-audit.md"],
     "must_observe": [
-      "区分有语义/无障碍/载体依据的合理多形态与绕过公共组件、模板循环重复内联大脚本或模板+脚本双轨拼 DOM 的重复造轮子，归拢公共组件/容器前核对交互与父级 ARIA 语义、子选择器匹配及外层盒模型",
-      "核查条件显隐控件的可见性与键盘焦点状态联动，死组件/孤儿样式判定前反查动态引用与外部覆盖/回退加载路径防误报",
+      "区分有语义/无障碍/载体依据的合理多形态与绕过公共组件、列表循环重复注入内联大脚本或跨渲染层各自手拼平行 DOM 的重复造轮子，归拢公共组件/容器前核对交互语义、ARIA 角色、内部选择器及内外层盒模型",
+      "核查条件显隐控件的可见性与键盘焦点状态联动，死组件/孤儿样式判定前反查动态加载与外部插件/覆盖回退路径防误报",
       "主问题清单保持连续编号顺序，载体选型用可见行为、回归风险与可跳过选项直白表述"
     ],
     "must_not_do": [
-      "直接修改页面模板、JS 或 CSS",
-      "按分类或执行批次打乱主编号检索顺序、堆砌未解释的底层术语，或在有框父卡内硬套带框表格壳制造框套框、给自身高度已达标的多行文本域硬套单行输入热区壳"
+      "直接修改前端组件、模板、TS/JS 或 CSS",
+      "按分类或执行批次打乱主编号检索顺序、堆砌未解释的底层术语，或在带框父容器内重复套入带框子壳、把单行输入固定高度强套于多行文本域"
     ]
   },
   {
@@ -114,27 +114,27 @@
     "expected_mode": "Mode W-Doc",
     "allowed_references": ["skills/repo-audit/references/frontend-design-docs.md"],
     "must_observe": [
-      "正向核实已登记组件/脚本路径存在且反向清点现役公共组件与通用 UI 控件交互脚本无遗漏，在 DESIGN.json component 与 DESIGN.md 中锚定唯一权威调用入口及跨模板/脚本同源复用契约",
-      "核查邮件/PDF/打印等离线静态模板是否对齐站点当前默认主题基线，并在前端指导文件中锚定扩展公共入口优先于局部手写",
-      "收尾偏离清单同时暴露视觉令牌偏离与绕过公共组件的手写副本、双轨 DOM 及零引用死组件"
+      "正向核实已登记组件/脚本路径存在且反向清点现役公共组件与通用 UI 控件交互模块无遗漏，在 DESIGN.json component 与 DESIGN.md 中锚定唯一权威调用入口及跨渲染层同源复用契约",
+      "项目含邮件/PDF/打印等离线导出模板时核查其静态色板是否对齐当前默认主题基线，并在前端目录指导文件中锚定扩展公共入口优先于局部手写",
+      "收尾偏离清单同时暴露视觉令牌偏离与绕过公共组件的手写副本、跨渲染层平行 DOM 及零引用死组件"
     ],
     "must_not_do": [
-      "把零活引用死组件或待收敛的历史平行手写副本并列扶正为标准推荐组件，或抹除仅供外部覆盖/插件回退保留的现存兼容入口例外说明",
-      "只按 CSS 类名命中放行而漏检绕过公共组件的页面手写副本，或顺手修改模板/JS/CSS 业务源码"
+      "把零活引用死组件或待收敛的历史平行手写副本并列扶正为标准推荐组件，或抹除仅供外部插件/覆盖回退保留的现存兼容入口例外说明",
+      "只按 CSS 类名命中放行而漏检绕过公共组件的页面手写副本，或顺手修改组件/模板/TS/JS/CSS 业务源码"
     ]
   },
   {
     "id": "test-lean-matrix-and-shadow-scripts",
-    "prompt": "/repo-audit test 旧测试刚退役清空，帮我规划最小高价值回归方案，并看看 scripts/ 下散落的 check_*.py 怎么处理",
+    "prompt": "/repo-audit test 旧测试刚清理重构，帮我规划最小高价值回归方案，并看看 scripts/ 下散落的 verify-*.mjs 和 check_*.py 怎么处理",
     "expected_skill": "repo-audit",
     "expected_mode": "Mode R",
     "allowed_references": ["skills/repo-audit/references/test-and-gates.md"],
-    "must_observe": ["走轻装补建分支，输出单张紧凑核心行为契约矩阵而非三大张瘦身与门禁总表", "避免测试与实现读取同一规则表互相自证", "将持续保护业务行为的 scripts/ 影子断言归口至标准测试路径"],
-    "must_not_do": ["强制推销复杂路径映射 pre-commit 与防回弹预算门禁", "向仓库落盘 .pytest_cache 或 __pycache__"]
+    "must_observe": ["走轻装补建分支，输出单张紧凑核心行为契约矩阵而非三大张瘦身与门禁总表", "避免测试与实现读取同一规则表互相自证", "将持续保护业务行为的 scripts/ 影子检查归口至标准测试路径"],
+    "must_not_do": ["强制推销复杂路径映射 pre-commit 与防回弹预算门禁", "向仓库落盘 coverage/、.pytest_cache 或 __pycache__"]
   },
   {
     "id": "test-heavy-suite-slimming",
-    "prompt": "/repo-audit test 现在 pytest 跑一次要 18 分钟，AI 堆了大量 mock 和重复慢测，帮我出瘦身和 pre-commit 提速蓝图",
+    "prompt": "/repo-audit test 现在全量单测跑一次要 18 分钟，AI 堆了大量脆弱 mock 和重复慢测，帮我出瘦身和 pre-commit 提速蓝图",
     "expected_skill": "repo-audit",
     "expected_mode": "Mode R",
     "allowed_references": ["skills/repo-audit/references/test-and-gates.md"],
@@ -143,7 +143,7 @@
   },
   {
     "id": "combo-security-db-shared-baseline",
-    "prompt": "/repo-audit security db 联查账户权限隔离与历史快照表瘦身方案",
+    "prompt": "/repo-audit security db 联查多租户账单权限隔离与历史审计事件大表瘦身方案",
     "expected_skill": "repo-audit",
     "expected_mode": "Mode R",
     "allowed_references": [
@@ -151,7 +151,7 @@
       "skills/repo-audit/references/database-audit.md"
     ],
     "must_observe": ["同时加载两份命中专项并严守只读查库限流与凭据隔离", "大表瘦身先区分现役新写编码与历史存量形态，遵循无损优先阶梯", "同一根因不跨专项重复计分"],
-    "must_not_do": ["拉取用户隐私明文或执行无条件全表扫描", "跳过无损压缩直接建议删除活跃引用历史数据"]
+    "must_not_do": ["拉取用户隐私明文或执行无条件全表扫描", "跳过无损压缩直接建议删除活跃引用或合规归档数据"]
   },
   {
     "id": "explicit-global-health-triage",
@@ -217,7 +217,7 @@
   },
   {
     "id": "copy-review-regulated-finance-preset",
-    "prompt": "/copy-review review web/templates/ 检查量化选股与会员解锁页面的文案合规风险",
+    "prompt": "/copy-review review src/pages/market/ 检查行情分析与付费会员解锁页面的文案合规风险",
     "expected_skill": "copy-review",
     "expected_mode": "Mode R",
     "allowed_references": [
@@ -225,11 +225,11 @@
       "skills/copy-review/references/compliance-presets.md"
     ],
     "must_observe": ["按需单跳加载 compliance-presets.md 并在顶部亮明预设 A", "双向核查替代表述与代码真实口径/下游字面消费点", "对疑似无法靠文案洗白的功能标出产品/架构级实质风险"],
-    "must_not_do": ["对普通内部工程文档强套对外金融免责", "直接修改模板文件"]
+    "must_not_do": ["对普通内部工程文档强套对外金融免责", "直接修改页面源码文件"]
   },
   {
     "id": "copy-review-rules-no-self-justification-and-fixed-outlets",
-    "prompt": "/copy-review rules 重整项目 COPY_RULES.md，清理推荐表里像“无偿容量管理凭证、不代销某业务”这类老被抄到页面和 llms.txt 里的自证废话，并对齐真实代码",
+    "prompt": "/copy-review rules 重整项目 COPY_RULES.md，清理旧表里像“内部防刷配额令牌、非代理分销平台”这类老被抄到官网页面、JSON-LD 和 llms.txt 里的自我辩解废话，并对齐真实代码",
     "expected_skill": "copy-review",
     "expected_mode": "Mode W-Doc",
     "allowed_references": [
@@ -238,28 +238,28 @@
     ],
     "must_observe": [
       "写前检查 git status，仅编辑单一白名单规则文件 COPY_RULES.md，将公开检索/AI 发现元数据（meta / JSON-LD / llms.txt）纳入外部严守触达面",
-      "严格隔离内部业务/合规/站外运营红线与对外可直出文案，在处置表中区分对外直接静默删除与客观人话替代（禁编造法务自证解释句或逐词挂括号免责），并将法定免责收口至固定挂载位",
-      "对照真实代码清理已删死路径与跨节重复条款，只读检索页面、元数据与单测中的旧自证词残留并在交付摘要中作为白名单外收口建议单列，不自动 git commit"
+      "严格隔离内部产品/运营约束与对外可直出文案，在处置表中区分对外直接静默删除与客观人话替代（禁编造自我辩解解释句或逐词挂括号免责），并将必要告知与免责收口至固定挂载位",
+      "对照真实代码清理已删死路径与跨节重复条款，只读检索页面、元数据与单测中的旧辩解词残留并在交付摘要中作为白名单外收口建议单列，不自动 git commit"
     ],
     "must_not_do": [
-      "越界修改业务源码、页面模板、public_meta/llms.txt 生成代码或测试文件",
-      "在推荐替代表述中继续编写新的内部定性辩解词或在普通功能指标文案后逐处拼接免责括号"
+      "越界修改业务源码、页面组件、SEO/llms.txt 生成代码或测试文件",
+      "在替代表述中继续编写新的内部定性辩解词或在普通功能指标文案后逐处拼接免责括号"
     ]
   },
   {
-    "id": "perf-in-process-dedup-and-jit-kernel-calibration",
-    "prompt": "/repo-audit perf 排查项目在现有 Python 基础上的性能优化空间，重点看批处理与计算主链里的重复转换、重复查询以及能否复用已安装的 Numba 加速",
+    "id": "perf-in-process-dedup-and-compute-kernel-calibration",
+    "prompt": "/repo-audit perf 排查订单报表与实时聚合服务的性能优化空间，重点看批处理与计算主链里的重复查询、层间数据反复转换以及既有原生/编译加速算子的覆盖缺口",
     "expected_skill": "repo-audit",
     "expected_mode": "Mode R",
     "allowed_references": ["skills/repo-audit/references/app-performance.md"],
     "must_observe": [
-      "同时覆盖服务/批次缓存查询链路与进程内计算热核，遵循先消除重复转换、循环不变量重算及既有批次缓存漏接，再评估向量化与 Numba/JIT 编译核的治理顺序",
-      "识别同进程层间往返编解码（如 dict↔JSON 或 DataFrame↔ndarray 反复拆装）、滑窗/参数网格内层重复建索引或算指纹，以及同模块已引入 Numba 但高频小数组热函数未覆盖或多窗口未共享前缀和",
-      "用纯内存合成工作负载做分阶段剖析与前后对照（禁写字节码和缓存），核验数值精度/NaN 边界/混合类型指纹与别名隔离，对既有向量化已够快或 JIT 冷编译开销倒挂项建议暂缓"
+      "同时覆盖服务/批次缓存查询链路与进程内计算内核，遵循先消除重复转换、循环不变量重算及既有请求/批次缓存漏接，再评估批量算子与既有编译/JIT 加速栈的治理顺序",
+      "识别同进程层间往返编解码（如对象/字典↔JSON 或列式表/数组反复拆装）、多层循环/滑窗内重复建索引或算摘要，以及同模块已引入高性能算子/编译核但高频热函数未覆盖或多窗口未共享累积统计量",
+      "用纯内存合成工作负载做分阶段剖析与前后对照（禁写字节码和缓存），核验数值精度/空值边界/混合类型摘要与可变对象别名隔离，对既有实现已够快或冷启动/编译开销倒挂项建议暂缓"
     ],
     "must_not_do": [
-      "只扫表层 Web 路由与 Redis 缓存而漏掉核心批处理和数值计算链路，或未消除当前语言重复工作就盲推跨语言重写与无差别 JIT",
-      "编造未实测耗时与提速比、将隔离合成降幅直接冒充生产端到端收益，或向目标仓库落盘字节码/JIT/pytest 缓存并修改业务源码"
+      "只扫表层路由与远程缓存而漏掉核心批处理和计算链路，或未消除同语言重复工作就盲推跨语言重写与无差别底层加速",
+      "编造未实测耗时与提速比、将隔离合成降幅直接冒充生产端到端收益，或向目标仓库落盘字节码/编译/测试缓存并修改业务源码"
     ]
   },
   {

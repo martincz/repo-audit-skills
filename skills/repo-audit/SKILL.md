@@ -33,7 +33,7 @@ metadata:
 | `structure` | 目录归属、横切规则归拢、模块拆并、工具/归档生命周期及单向依赖重组蓝图 | `Mode R` | [module-structure.md](references/module-structure.md) |
 | `ui` | Web UI/UX、视觉层级、跨页交互行为一致性、样式耦合、响应式与换肤成本 | `Mode R` | [frontend-ui-audit.md](references/frontend-ui-audit.md) |
 | `db` | 数据库 Schema/迁移、高频 SQL/索引/事务幂等、大表瘦身与全量数据生命周期对账 | `Mode R` | [database-audit.md](references/database-audit.md) |
-| `perf` | 应用与计算热路径、重复转换/计算去重、多级缓存、外部 I/O 批量化、异步阻塞、向量化/JIT 内核与 LLM 效率 | `Mode R` | [app-performance.md](references/app-performance.md) |
+| `perf` | 服务与计算热路径、重复查询/转换去重、多级缓存、外部 I/O 批量化、异步并发、计算内核加速与 LLM 效率 | `Mode R` | [app-performance.md](references/app-performance.md) |
 | `pipeline` | 产物型批处理与离线作业、碎文件、重复校验/拷贝、快路径接入与运行脚本闭包 | `Mode R` | [pipeline-efficiency.md](references/pipeline-efficiency.md) |
 | `test` | 轻装核心契约矩阵补建、影子检查归口、存量测试瘦身、慢测提速与门禁分层蓝图 | `Mode R` | [test-and-gates.md](references/test-and-gates.md) |
 | `design-docs` | 建立或重构前端产品与设计规范文档（`PRODUCT.md` / `DESIGN.json` / `DESIGN.md`） | `Mode W-Doc` | [frontend-design-docs.md](references/frontend-design-docs.md) |

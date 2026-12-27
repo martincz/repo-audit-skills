@@ -2,14 +2,13 @@
 name: copy-review
 description: >-
   Editorial review, jargon-free copy polishing, code-grounded user documentation drafting, and
-  compliance wording auditing for human-facing text such as product READMEs, feature
-  introductions, UI microcopy, pricing pages, and user guides, plus controlled maintenance of
+  compliance/policy wording auditing for human-facing text such as product READMEs, feature
+  guides, UI microcopy, pricing pages, and release notes, plus controlled maintenance of
   project-local COPY_RULES.md. Use when the user asks to review, polish, rewrite, or draft
   user-facing copy, remove engineering jargon or AI-isms, fact-check copy against code, check
-  regulatory/compliance wording (e.g., investment/financial disclaimers or promotional claims),
-  or manage COPY_RULES.md; do not use for code/security/SQL/UI-CSS audits, AGENTS.md/SKILL.md
-  engineering doc governance, or routine coding (当用户要求审校、润色、重写或基于代码起草面向普通用户、
-  投资者或读者的 README、产品说明、页面文案与合规表述，去黑话、核对事实或维护 COPY_RULES.md
+  regulatory or promotional claims, or manage COPY_RULES.md; do not use for code/security/SQL/UI-CSS
+  audits, AGENTS.md/SKILL.md engineering doc governance, or routine coding (当用户要求审校、润色、重写或基于代码起草面向普通用户、
+  客户或读者的 README、产品说明、页面文案、定价页与合规表述，去黑话、核对代码事实或维护 COPY_RULES.md
   时使用；代码/安全/视觉样式审计、AGENTS.md 治理与日常功能开发不触发).
 license: MIT
 metadata:
@@ -18,7 +17,7 @@ metadata:
 
 # Editorial & Compliance Copy Review (`copy-review`)
 
-本 Skill 专注**面向最终读者（普通用户、投资者或非技术读者）的文稿审校、润色、基于代码起草与合规红线核查**。以当前 `SKILL.md` 所在目录为 `<skill-dir>`，按需单跳读取 `references/` 专项规程。
+本 Skill 专注**面向最终读者（普通用户、客户或非技术读者）的文稿审校、润色、基于代码起草与表达规范/合规核查**。以当前 `SKILL.md` 所在目录为 `<skill-dir>`，按需单跳读取 `references/` 专项规程。
 
 ## 1. 意图路由与按需加载（Progressive Disclosure）
 
@@ -36,7 +35,7 @@ metadata:
 | `rules` | 创建或增删改项目本地合规与语气清单 `COPY_RULES.md`（支持贴入条文或可选网页摘要确认后落盘） | `Mode W-Doc`（仅改规则清单） | [references/rules-governance.md](references/rules-governance.md) |
 
 **按需叠加加载（保持 1 跳扁平拓扑）**：
-- 当项目或请求涉及受监管/高合规领域（金融/证券/量化、医疗健康、商业付费/广告）、对外公开产品门面诚实基线，或 `rules` 建立行业基线时，由入口同步单跳读取只读参考库 [references/compliance-presets.md](references/compliance-presets.md)；普通内部工具无需预加载。
+- 当项目或请求涉及受监管/高合规领域（医疗健康、金融/投资、商业定价与营销宣传）、对外公开产品门面诚实基线，或 `rules` 建立行业基线时，由入口同步单跳读取只读参考库 [references/compliance-presets.md](references/compliance-presets.md)；普通内部工具无需预加载。
 
 **直达、省略子命令与优先级规则**：
 - 支持子命令直达（如 `/copy-review review src/pages/`、`$copy-review polish README.md`）或省子命令直传路径/自然语言：重写提质→`polish`，查错/页面文案/合规→`review`，无稿或读代码生成→`draft`。
@@ -79,7 +78,7 @@ metadata:
      - ③ **内部豁免层**：仅限团队内部阅读的工程运维文档及已下线死代码——豁免对外免责与公开门面格式（核心定义与对外定位明显冲突时仅低噪提示）。
    - **按需预设与极简确认**：按第 1 节条件加载合规预设并在顶部亮明；仅当受众与用途严重冲突且未明示时问 1 个简短问题。
 2. **以真实代码与界面截图为双向事实锚点**：
-   - **核实原文**：并行只读核对真实源码、路由、配置、前后端错误响应与仓内 UI 截图（如支持多模态看图），不替未实现功能背书；涉 AI 动态输出或对外 API/MCP 时，同步核查约束、后置拦截、对外字段/枚举及敏感来源脱敏是否与代码和规则描述一致。
+   - **核实原文**：并行只读核对真实源码、路由、配置、前后端错误响应与仓内 UI 截图（如支持多模态看图），不替未实现功能背书；涉 AI 动态输出或对外 API / 工具接口时，同步核查约束、后置拦截、对外字段/枚举及敏感来源脱敏是否与代码和规则描述一致。
    - **反向核验替代表述与下游消费点**：提出替代词或枚举新名时须回查真实触发条件、计算口径与测试样例，不捏造未计算口径，准确无违规的枚举保持原样；修改被模板、分支、序列化或单测按字面消费的文本前须反查全仓消费点并在卡片明示联动。
 3. **跨专项共享文本卫生与适用告知基线**：
    - **适用告知与授权一致（仅项目条款或受监管业务要求时核查）**：公开说明页与实际注册、付费或授权页分别核验，确认告知位置适当且授权权限范围与代码一致；存在高敏感动态区块（如 AI 摘要、统计估算或第三方数据）时就地写清独有来源与局限，不机械复读通用页脚。
