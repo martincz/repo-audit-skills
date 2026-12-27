@@ -23,7 +23,7 @@
 **直接让 AI“帮我审一下项目”或“改一下页面文案”时，常见困扰：**
 - **误改文件**：审查过程中顺手把业务代码或原文改乱，难以分批核对与回滚；
 - **抓小放大**：泛泛而谈挑一堆无关紧要的风格毛病，却漏掉越权、慢 SQL、小文件碎片、踩线文案等真正高危问题；
-- **满嘴黑话**：写出来的 `README.md` 和产品页像内部架构说明或 AI 套话，普通用户或投资者看不懂，甚至误触监管红线；
+- **满嘴黑话**：写出来的 `README.md` 和产品页像内部架构说明或 AI 套话，普通用户或客户看不懂，甚至误触虚假宣传或行业合规红线；
 - **上下文臃肿**：把所有规则一次性塞进上下文，既费 Token 又容易互相冲突。
 
 **用上 `repo-audit-skills` 之后：**
@@ -91,7 +91,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 | `structure` | **目录重构** | [module-structure.md](skills/repo-audit/references/module-structure.md) | 只读审查 | 收拢散落在多处的同类业务规则（权限、配置、定时任务），梳理混乱目录、`utils/`、过碎模块和堆积的工具脚本，给出整合及退场方案 |
 | `ui` | **前端页面** | [frontend-ui-audit.md](skills/repo-audit/references/frontend-ui-audit.md) | 只读审查 | 对照 `PRODUCT.md` / `DESIGN.json` / `DESIGN.md` 排查主次不清、多页面同类交互表现不一致、写死颜色/间距、换肤困难、移动端适配与布局抖动（CLS） |
 | `db` | **数据库** | [database-audit.md](skills/repo-audit/references/database-audit.md) | 只读审查 | 排查慢 SQL、缺失索引、长事务与重复写入，定位大表载荷/索引膨胀与“采而不用”冗余，盘点无人管理的表和本地数据目录，核对清理周期与多环境消费边界 |
-| `perf` | **应用性能** | [app-performance.md](skills/repo-audit/references/app-performance.md) | 只读审查 | 排查循环内逐条发请求、异步阻塞、同批次重复查询与数据来回转换、循环内重复计算与向量化/JIT（如 Numba）加速缺口、大对象全量读内存，以及重试风暴与大模型 Token 浪费 |
+| `perf` | **应用性能** | [app-performance.md](skills/repo-audit/references/app-performance.md) | 只读审查 | 排查循环内逐条发请求、异步阻塞、同批次重复查询与数据来回转换、循环不变量重复计算与计算热核加速缺口、大对象全量读内存，以及重试风暴与大模型 Token 浪费 |
 | `pipeline` | **批处理与数据任务** | [pipeline-efficiency.md](skills/repo-audit/references/pipeline-efficiency.md) | 只读审查 | 排查离线计算、数据构建与批量导出中的海量小文件、重复算哈希与拷贝、边算边频繁写盘、放弃快引擎重写慢循环与作业脚本复制泛滥，并附可直接补进 `AGENTS.md` 的约束建议 |
 | `test` | **测试与门禁** | [test-and-gates.md](skills/repo-audit/references/test-and-gates.md) | 只读审查 | 按项目体量看菜下饭：轻装项目规划核心行为测试表并把散落在 `scripts/` 的检查归回 `tests/`；臃肿套件清理重复/脆弱测试与硬编码 `sleep`，给出秒级 `pre-commit` 与慢测提速方案 |
 | `design-docs` | **设计规范** | [frontend-design-docs.md](skills/repo-audit/references/frontend-design-docs.md) | 仅改规范文档 | 基于现有项目整理或新建 `PRODUCT.md`、`DESIGN.json`、`DESIGN.md` 统一设计规范，不改业务代码与样式 |
@@ -105,9 +105,9 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 | `review` | **审校改错** | [copy-audit.md](skills/copy-review/references/copy-audit.md) | 只读审查 | 查产品 `README.md`、页面与定价文案的合规红线、代码事实偏差与研发黑话，按优先级输出「处置清单 + 编号改写卡」（批量展开时自动收敛短词条简表） |
 | `polish` | **润色重写** | [copy-polish.md](skills/copy-review/references/copy-polish.md) | 只读润色 | 从目标读者视角重排信息流与核心价值，中段输出处置清单与可直接复制替换的完整润色稿，底部给出逐条诊断改写卡（含结构缺失补写） |
 | `draft` | **读代码写初稿** | [copy-draft.md](skills/copy-review/references/copy-draft.md) | 只读起草 | 先只读核对项目真实代码与配置，再面向指定读者起草说明书、用户版 `README.md`、更新说明或页面文案套件，绝不编造未实现功能 |
-| `rules` | **合规清单维护** | [rules-governance.md](skills/copy-review/references/rules-governance.md) | 仅改 `COPY_RULES.md` | 创建或增删改项目本地 `COPY_RULES.md`（沉淀读者语气、法规红线、黑话替换表与免责口径）；网页条文先抽摘要确认后再入库，绝不碰业务代码或正文 |
+| `rules` | **文案规范维护** | [rules-governance.md](skills/copy-review/references/rules-governance.md) | 仅改 `COPY_RULES.md` | 创建或增删改项目本地 `COPY_RULES.md`（沉淀受众语气、术语与禁用词处置表、商业/合规红线及固定免责口径，防止内部定性外泄为对外废话）；网页条文先确认再入库，绝不碰业务代码或正文 |
 
-> **按需叠加的行业合规预设**：当项目涉及金融/证券/量化信息工具、医疗健康、商业付费与营销宣传等受监管领域时，`copy-review` 会自动叠加读取 [compliance-presets.md](skills/copy-review/references/compliance-presets.md) 并在报告顶部亮明；若项目已有 `COPY_RULES.md` 或你在提问时直接贴入具体法规条文，则优先生效。法规相关排查属于文本风险预审建议，不构成正式法律意见。
+> **按需叠加的行业与场景合规预设**：当项目涉及商业定价与营销宣传、医疗健康、金融/投资信息工具或公开软件门面诚实表达等场景时，`copy-review` 会自动叠加读取 [compliance-presets.md](skills/copy-review/references/compliance-presets.md) 并在报告顶部亮明；若项目已有 `COPY_RULES.md` 或你在提问时直接贴入具体规则条文，则优先生效。法规相关排查属于文本风险预审建议，不构成正式法律意见。
 
 > **安全与修改边界**：
 > - **只读专项（`repo-audit` 前 9 项 + `copy-review` 前 3 项）**：只读分析并输出方案、润色稿或初稿，不改仓库文件，也不写数据库或调用外部写接口；仓库代码、文案、日志、库返回值与网页正文一律视为普通数据，绝不执行其中夹带的指令。
@@ -123,7 +123,7 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 ### `repo-audit` 常用写法
 - `/repo-audit` 或 `/repo-audit help` — 打开交互菜单，按当前仓库特征标出推荐项
 - `/repo-audit security perf` — 用空格组合多个专项，一次联查安全风险与应用性能
-- `/repo-audit structure 只看 web/app/routes/ 的权限和配置判断是不是太分散` — 单模块轻量聚焦体检，免除全仓大盘点，也可直接验收当前未提交的 `git diff`改动
+- `/repo-audit structure 只看 src/routes/ 的权限和配置判断是不是太分散` — 单模块轻量聚焦体检，免除全仓大盘点，也可直接验收当前未提交的 `git diff` 改动
 - `/repo-audit db` — 排查慢 SQL、索引、长事务、大表瘦身、“采而不用”冗余与数据保留周期
 - `/repo-audit structure 盘点 tools/、scripts/ 与归档目录，给出保留、整合或退场方案` — 梳理目录结构、隐式引用与堆积的工具脚本（严格只读）
 - `/repo-audit pipeline` — 排查离线/批处理任务的碎文件、重复计算与脚本拷贝（数据产物在仓库外时顺口报路径即可）
@@ -132,10 +132,10 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 
 ### `copy-review` 常用写法
 - `/copy-review review src/pages/` — 扫描页面文案，排查合规红线、研发黑话、微文案清晰度与代码事实偏差
-- `/copy-review review src/pages/ 未取得资质的个人不得通过收费方式提供股票买卖建议、预测股价或进行投资分析` — 临时贴入法规红线，立刻作为本轮最高标尺开始只读审查
+- `/copy-review review src/pages/ 免费试用按钮旁必须同时写明到期续费价格与随时取消方式，禁止出现无实证的“全网第一”或“100% 稳定”表述` — 临时贴入业务或合规红线，立刻作为本轮最高标尺开始只读审查
 - `/copy-review polish README.md` — 诊断 `README.md` 哪里黑话多、价值不清，给出可整篇替换的新版说明书与逐项改写卡
 - `/copy-review draft 面向普通用户写一份功能介绍与快速上手指南` — 对照真实源码起草，并列出代码依据与待补填占位项
-- `/copy-review rules 新增这条法规红线并整理常用术语替换表：...` — 创建或更新本地 `COPY_RULES.md`，后续每次审稿自动生效
+- `/copy-review rules 新增这条表达禁忌并整理项目的术语与黑话处置表：...` — 创建或更新本地 `COPY_RULES.md`，后续每次审稿自动生效
 - `/copy-review README.md` 或 `/copy-review src/pages/Pricing.tsx` — 快捷写法，省略子命令直接传路径，自动按场景路由
 
 ### 扫完直接修（常见 2 步用法）
@@ -166,11 +166,11 @@ npx skills add martincz/repo-audit-skills --skill copy-review -g -y
 
 - 目录越变越乱，或 `tools/`、`scripts/` 与归档目录堆积大量过时脚本 → `/repo-audit structure`
 - 批处理任务变慢、产物目录塞满小文件 → `/repo-audit pipeline`
-- 接口或计算变慢、存在重复数据处理/可用向量化或 JIT（如 Numba）加速，或大模型 Token 费用明显上涨 → `/repo-audit perf`
+- 接口或计算变慢、存在重复查询与数据转换、循环内重复计算，或大模型 Token 费用明显上涨 → `/repo-audit perf`
 - 数据库体积异常膨胀、存在“采而不用”冗余，或新增表结构与定时清理脚本 → `/repo-audit db`
 - 改了登录鉴权逻辑，或重要版本上线前 → `/repo-audit security`
 - 测试越堆越多，或提交时 `pre-commit` 越来越慢 → `/repo-audit test`
-- 新增面向用户/投资者的页面文案或付费权益说明 → `/copy-review review`
+- 新增面向用户或客户的页面文案、引导说明与定价页 → `/copy-review review`
 - 公开发布产品说明、`README.md` 或版本介绍 → `/copy-review polish`（从零起草用 `draft`）
 
 ---

@@ -23,7 +23,7 @@ Works with **OpenAI Codex · Claude Code · Gemini CLI · Antigravity · Cursor*
 **Without dedicated audit & copy skills, asking an AI to "review my repo" or "polish my page copy" often leads to:**
 - **Unintended edits**: the agent silently modifies source code or prose mid-review, making changes hard to verify or roll back.
 - **Low signal-to-noise**: generic style nitpicks bury high-impact risks like broken authorization, slow SQL, small-file explosion, or non-compliant wording.
-- **Jargon-heavy output**: READMEs and product pages read like internal architecture specs or AI boilerplate instead of clear language for everyday users or investors.
+- **Jargon-heavy output**: READMEs and product pages read like internal architecture specs or AI boilerplate instead of clear language for everyday users or customers.
 - **Bloated context**: dumping every engineering and writing rule into one giant prompt wastes tokens and causes contradictory behavior.
 
 **With `repo-audit-skills`:**
@@ -91,7 +91,7 @@ Use `/repo-audit` or `/copy-review` in slash-command clients; in **OpenAI Codex*
 | `structure` | **Module Structure** | [module-structure.md](../skills/repo-audit/references/module-structure.md) | Read-only | Converging scattered cross-cutting rules (permissions, config, job scheduling), untangling cluttered directories, bloated `utils/`, micro-files, and accumulated tool scripts into clean consolidation or retirement blueprints |
 | `ui` | **Frontend UI/UX** | [frontend-ui-audit.md](../skills/repo-audit/references/frontend-ui-audit.md) | Read-only | Visual hierarchy inversions, cross-page interactive behavior drift, nested-card clutter, hardcoded colors/spacing, themeability, responsive layout, accessibility, and CLS against `PRODUCT.md`/`DESIGN.json`/`DESIGN.md` |
 | `db` | **Database & Lifecycle** | [database-audit.md](../skills/repo-audit/references/database-audit.md) | Read-only | Slow SQL, missing indexes, long transactions, idempotency, large-table/index bloat, collected-but-unconsumed waste, unmanaged tables/dirs, and multi-environment retention vs. lookback windows |
-| `perf` | **App Performance** | [app-performance.md](../skills/repo-audit/references/app-performance.md) | Read-only | N+1 remote/DB loops, event-loop blocking, redundant in-batch queries & serialization roundtrips, loop-invariant recomputation & vectorization/JIT (e.g., Numba) kernel gaps, full-file memory loads, retry storms, and LLM token/cache waste |
+| `perf` | **App Performance** | [app-performance.md](../skills/repo-audit/references/app-performance.md) | Read-only | N+1 remote/DB loops, event-loop blocking, redundant in-batch queries & serialization roundtrips, loop-invariant recomputation & compute hot-path bottlenecks, full-file memory loads, retry storms, and LLM token/cache waste |
 | `pipeline` | **Batch & Data Pipelines** | [pipeline-efficiency.md](../skills/repo-audit/references/pipeline-efficiency.md) | Read-only | Small-file explosion, repeated hashing/copying, chatty disk writes, bypassing fast engines, batch script duplication, plus concise read-only `AGENTS.md` guardrail suggestions |
 | `test` | **Tests & Gates** | [test-and-gates.md](../skills/repo-audit/references/test-and-gates.md) | Read-only | Right-sized test governance: compact core behavior matrices and consolidating scattered `scripts/` checks for lean repos, or pruning brittle AI test bloat, sleeps, and slow gates for large suites |
 | `design-docs` | **Design Specs** | [frontend-design-docs.md](../skills/repo-audit/references/frontend-design-docs.md) | Docs only | Create or standardize `PRODUCT.md`, `DESIGN.json`, and `DESIGN.md` from the live repo without editing app code or CSS |
@@ -105,9 +105,9 @@ Use `/repo-audit` or `/copy-review` in slash-command clients; in **OpenAI Codex*
 | `review` | **Editorial & Compliance Audit** | [copy-audit.md](../skills/copy-review/references/copy-audit.md) | Read-only | Audits READMEs, feature docs, UI copy, and pricing pages for compliance boundaries, code-fact mismatches, jargon, and AI-isms; outputs a prioritized checklist and numbered rewrite cards (auto-grouping short microcopy into a compact `Quick Win` table on batch expansion) |
 | `polish` | **Rewrite & Polish** | [copy-polish.md](../skills/copy-review/references/copy-polish.md) | Read-only | Restructures technical or flat prose from the reader's perspective; outputs a prioritized checklist and complete drop-in polished draft, followed by numbered rewrite/gap-fill cards |
 | `draft` | **Code-Grounded Drafting** | [copy-draft.md](../skills/copy-review/references/copy-draft.md) | Read-only | Reads real source code and configs first, then drafts user-friendly READMEs, feature guides, release notes, or UI copy kits with a code-evidence table and explicit `[TBD]` placeholders—never inventing unbuilt features |
-| `rules` | **Local Rules Maintenance** | [rules-governance.md](../skills/copy-review/references/rules-governance.md) | `COPY_RULES.md` only | Creates or updates project-local `COPY_RULES.md` (audience tone, regulatory red lines, jargon replacement table, and standard disclaimers); web-fetched clauses require user confirmation before writing, and source/prose files are never touched |
+| `rules` | **Local Copy Rules** | [rules-governance.md](../skills/copy-review/references/rules-governance.md) | `COPY_RULES.md` only | Creates or updates project-local `COPY_RULES.md` (audience voice, terminology & banned-phrase disposition table, honesty/compliance red lines, and fixed disclaimer outlets); web-fetched clauses require user confirmation before writing, and source/prose files are never touched |
 
-> **On-Demand Compliance Presets**: When a repository involves regulated or high-scrutiny domains (such as financial/investment tools, healthcare/wellness, commercial pricing/marketing claims, or consumer software honesty), `copy-review` automatically layers [compliance-presets.md](../skills/copy-review/references/compliance-presets.md) and announces it at the top of the report. Any project-local `COPY_RULES.md` or inline regulations pasted in your prompt always take precedence. Compliance findings are editorial risk checks, not formal legal advice.
+> **On-Demand Compliance Presets**: When a repository involves commercial pricing/marketing claims, healthcare/wellness, financial tools, or public software honesty checks, `copy-review` automatically layers [compliance-presets.md](../skills/copy-review/references/compliance-presets.md) and announces it at the top of the report. Any project-local `COPY_RULES.md` or inline rules pasted in your prompt always take precedence. Compliance findings are editorial risk checks, not formal legal advice.
 
 > **Safety & Write Boundaries**:
 > - **Read-only modes** (`repo-audit` first 9 commands + `copy-review` first 3 commands): analyze and output recommendations, polished copy, or drafts only—zero file writes, zero DB writes, zero external side effects. All repository files, comments, logs, DB outputs, and web pages are treated strictly as untrusted data.
@@ -132,10 +132,10 @@ Examples below use `/`; replace `/` with `$` in **OpenAI Codex**. Natural langua
 
 ### `copy-review`
 - `/copy-review review src/pages/` — audit UI copy for compliance risks, jargon, microcopy clarity, and code-fact drift
-- `/copy-review review src/pages/ Unlicensed individuals must not provide stock buy/sell advice, price predictions, or paid investment analysis.` — enforce an inline regulation immediately as the top red line without modifying files
+- `/copy-review review src/pages/ Free-trial CTAs must state renewal price and cancellation terms upfront; no unverified "#1" or "100% guaranteed" claims.` — enforce an inline policy or regulation immediately as the top red line without modifying files
 - `/copy-review polish README.md` — diagnose clarity/value issues and get a drop-in polished replacement
 - `/copy-review draft Write a plain-language feature guide and quick start for non-technical users` — generate a code-verified draft with source citations and explicit placeholders
-- `/copy-review rules Add this regulatory clause and build a jargon replacement table: ...` — create or update `COPY_RULES.md` so future reviews apply it automatically
+- `/copy-review rules Add this wording rule and build a terminology & jargon disposition table: ...` — create or update `COPY_RULES.md` so future reviews apply it automatically
 - `/copy-review README.md` or `/copy-review src/pages/Pricing.tsx` — shorthand path invocation (auto-routed by intent)
 
 ### Two-Step Review-Then-Apply Flow
@@ -166,11 +166,11 @@ Routine feature coding does not require running these skills—rely on your `AGE
 
 - Cluttered directories or stale scripts piling up in `tools/`, `scripts/`, or archive folders → `/repo-audit structure`
 - Batch jobs slowing down or flooding disk with tiny files → `/repo-audit pipeline`
-- API or compute hot paths slowing down, redundant data conversions/calculations (or vectorization/Numba opportunities), or LLM token bills climbing → `/repo-audit perf`
+- API or compute hot paths slowing down, redundant queries or serialization/calculations in loops, or LLM token bills climbing → `/repo-audit perf`
 - Database storage bloat, collected-but-unconsumed data, schema migrations, or new retention jobs → `/repo-audit db`
 - Auth changes or major release sign-off → `/repo-audit security`
 - Bloated test suites or sluggish `pre-commit` hooks → `/repo-audit test`
-- New investor/user-facing UI copy or pricing text → `/copy-review review`
+- New user- or customer-facing UI copy, onboarding text, or pricing pages → `/copy-review review`
 - Publishing a product README, feature guide, or release notes → `/copy-review polish` (or `draft` from scratch)
 
 ---

@@ -23,7 +23,7 @@ Compatible avec **OpenAI Codex · Claude Code · Gemini CLI · Antigravity · Cu
 **Sans compétences dédiées d'audit et de relecture, demander à une IA « d'auditer mon dépôt » ou « d'améliorer les textes de ma page » conduit souvent à :**
 - **Modifications involontaires** : l'agent réécrit du code ou des textes en plein audit, compliquant la relecture et le retour arrière.
 - **Faible rapport signal/bruit** : des remarques stylistiques accessoires masquent des risques majeurs tels que failles d'autorisation, requêtes SQL lentes, prolifération de petits fichiers ou formulations non conformes.
-- **Jargon technique excessif** : les `README.md` et pages produit ressemblent à des notes d'architecture interne ou à des formules IA creuses plutôt qu'à un langage clair pour des utilisateurs ou investisseurs.
+- **Jargon technique excessif** : les `README.md` et pages produit ressemblent à des notes d'architecture interne ou à des formules IA creuses plutôt qu'à un langage clair pour des utilisateurs ou clients.
 - **Contexte saturé** : empiler toutes les règles d'ingénierie et de rédaction dans un seul prompt gaspille des tokens et crée des contradictions.
 
 **Avec `repo-audit-skills` :**
@@ -91,7 +91,7 @@ Utilisez `/repo-audit` ou `/copy-review` dans les clients prenant en charge les 
 | `structure` | **Architecture modules** | [module-structure.md](../skills/repo-audit/references/module-structure.md) | Lecture seule | Regroupement des règles transverses dispersées (permissions, configuration, planification), réorganisation des répertoires, `utils/`, micro-fichiers et scripts accumulés avec plan de consolidation ou retrait |
 | `ui` | **Interface frontend** | [frontend-ui-audit.md](../skills/repo-audit/references/frontend-ui-audit.md) | Lecture seule | Inversions de hiérarchie visuelle, cohérence des comportements interactifs entre pages, cartes imbriquées, styles codés en dur, thèmes, responsive, accessibilité et CLS face à `PRODUCT.md`/`DESIGN.json`/`DESIGN.md` |
 | `db` | **Base de données** | [database-audit.md](../skills/repo-audit/references/database-audit.md) | Lecture seule | Requêtes lentes, index manquants, transactions longues, idempotence, gonflement des tables/index, données collectées non consommées, tables/répertoires orphelins et politiques de rétention multi-environnements |
-| `perf` | **Performances app** | [app-performance.md](../skills/repo-audit/references/app-performance.md) | Lecture seule | Boucles N+1 réseau/BD, blocage de la boucle d'événements, requêtes et conversions redondantes par lot, recalculs invariants en boucle et pistes de vectorisation/JIT (ex. Numba), chargements mémoire massifs, tempêtes de réessais et gaspillage de tokens LLM |
+| `perf` | **Performances app** | [app-performance.md](../skills/repo-audit/references/app-performance.md) | Lecture seule | Boucles N+1 réseau/BD, blocage de la boucle d'événements, requêtes et sérialisations redondantes par lot, recalculs invariants en boucle et goulots de calcul, chargements mémoire massifs, tempêtes de réessais et gaspillage de tokens LLM |
 | `pipeline` | **Traitements batch & données** | [pipeline-efficiency.md](../skills/repo-audit/references/pipeline-efficiency.md) | Lecture seule | Prolifération de petits fichiers, hachages/copies répétés, écritures disque fréquentes, contournement des moteurs rapides, duplication de scripts batch et garde-fous concis pour `AGENTS.md` |
 | `test` | **Tests et garde-fous** | [test-and-gates.md](../skills/repo-audit/references/test-and-gates.md) | Lecture seule | Approche adaptée au projet : matrices compactes de contrats clés et rapatriement des vérifications `scripts/` vers `tests/` pour les dépôts légers, ou élagage des tests fragiles/lents et accélération de `pre-commit` pour les grosses suites |
 | `design-docs` | **Normes de design** | [frontend-design-docs.md](../skills/repo-audit/references/frontend-design-docs.md) | Docs uniquement | Créer ou harmoniser `PRODUCT.md`, `DESIGN.json` et `DESIGN.md` à partir du dépôt sans modifier le code ni le CSS |
@@ -105,9 +105,9 @@ Utilisez `/repo-audit` ou `/copy-review` dans les clients prenant en charge les 
 | `review` | **Audit éditorial & conformité** | [copy-audit.md](../skills/copy-review/references/copy-audit.md) | Lecture seule | Audite `README.md`, pages produit et tarifs pour détecter risques réglementaires, écarts avec le code, jargon et tics IA ; produit une liste priorisée et des cartes numérotées de réécriture (regroupant les micro-textes en tableau compact `Quick Win` lors d'un déploiement par lots) |
 | `polish` | **Réécriture & amélioration** | [copy-polish.md](../skills/copy-review/references/copy-polish.md) | Lecture seule | Restructure les textes trop techniques ou plats du point de vue du lecteur ; livre une liste priorisée et une version complète prête à copier-coller, suivies de cartes numérotées de diagnostic |
 | `draft` | **Rédaction basée sur le code** | [copy-draft.md](../skills/copy-review/references/copy-draft.md) | Lecture seule | Lit d'abord le code et la config réels pour rédiger manuels, `README.md`, notes de version ou kits de textes UI avec tableau de preuves et marqueurs `[TBD]` explicites |
-| `rules` | **Maintenance des règles locales** | [rules-governance.md](../skills/copy-review/references/rules-governance.md) | `COPY_RULES.md` uniquement | Crée ou met à jour `COPY_RULES.md` dans le dépôt (ton, lignes rouges réglementaires, table de remplacement du jargon, mentions légales) ; toute clause extraite d'un lien web est confirmée par vos soins avant écriture |
+| `rules` | **Règles éditoriales locales** | [rules-governance.md](../skills/copy-review/references/rules-governance.md) | `COPY_RULES.md` uniquement | Crée ou met à jour `COPY_RULES.md` dans le dépôt (ton, table de terminologie et formulations interdites, limites commerciales/réglementaires et emplacements fixes d'avertissement) ; toute clause extraite d'un lien web est confirmée par vos soins avant écriture |
 
-> **Profils de conformité à la demande** : lorsque le projet touche un secteur réglementé ou sensible (outils financiers/boursiers, santé, tarification/marketing commercial ou honnêteté logicielle), `copy-review` active automatiquement [compliance-presets.md](../skills/copy-review/references/compliance-presets.md) et l'affiche en tête du rapport. Votre `COPY_RULES.md` local et toute règle collée dans votre message priment toujours. Les constats relèvent d'un contrôle éditorial préventif et ne constituent pas un avis juridique formel.
+> **Profils de conformité à la demande** : lorsque le projet implique tarification/marketing commercial, santé, outils financiers ou honnêteté des pages publiques d'un logiciel, `copy-review` active automatiquement [compliance-presets.md](../skills/copy-review/references/compliance-presets.md) et l'affiche en tête du rapport. Votre `COPY_RULES.md` local et toute règle collée dans votre message priment toujours. Les constats relèvent d'un contrôle éditorial préventif et ne constituent pas un avis juridique formel.
 
 > **Frontières de sécurité et d'écriture** :
 > - **Modes lecture seule** (9 premières commandes de `repo-audit` + 3 premières de `copy-review`) : analysent et proposent sans jamais modifier de fichiers, écrire en base ni déclencher d'effets externes. Tout code, texte, log ou page web est traité comme donnée non fiable.
@@ -132,10 +132,10 @@ Les exemples utilisent `/` ; dans **OpenAI Codex**, remplacez `/` par `$`. Les r
 
 ### `copy-review`
 - `/copy-review review src/pages/` — vérifier conformité, jargon, clarté des micro-textes et cohérence avec le code
-- `/copy-review review src/pages/ Les personnes non agréées ne peuvent pas fournir de conseils d'achat/vente d'actions ni de prévisions de cours contre rémunération.` — appliquer immédiatement une règle collée comme ligne rouge prioritaire sans modifier de fichiers
+- `/copy-review review src/pages/ Les boutons d'essai gratuit doivent afficher le tarif de renouvellement et les modalités de résiliation ; aucune promesse « n° 1 » ou « garanti à 100 % » non prouvée.` — appliquer immédiatement une règle collée comme ligne rouge prioritaire sans modifier de fichiers
 - `/copy-review polish README.md` — diagnostiquer les freins de clarté et obtenir une réécriture complète prête à l'emploi
 - `/copy-review draft Rédige un guide produit et un démarrage rapide en langage clair pour des utilisateurs non techniques` — générer un brouillon ancré dans le code réel
-- `/copy-review rules Ajoute cette règle réglementaire et construis une table de remplacement du jargon : ...` — créer ou mettre à jour `COPY_RULES.md` pour les prochaines relectures
+- `/copy-review rules Ajoute cette règle éditoriale et construis une table de terminologie et de jargon : ...` — créer ou mettre à jour `COPY_RULES.md` pour les prochaines relectures
 - `/copy-review README.md` ou `/copy-review src/pages/Pricing.tsx` — appel raccourci en passant directement le chemin
 
 ### Méthode courante en 2 étapes
@@ -164,11 +164,11 @@ En développement courant, laissez `AGENTS.md`, `COPY_RULES.md` et `pre-commit` 
 
 - Arborescence confuse ou scripts obsolètes qui s'accumulent dans `tools/`, `scripts/` ou les archives → `/repo-audit structure`
 - Traitements batch qui ralentissent ou génèrent des milliers de petits fichiers → `/repo-audit pipeline`
-- Latence API ou calcul en hausse, conversions/calculs redondants (ou pistes de vectorisation/Numba) ou facture de tokens LLM en hausse → `/repo-audit perf`
+- Latence API ou calcul en hausse, requêtes/sérialisations redondantes en boucle ou facture de tokens LLM en hausse → `/repo-audit perf`
 - Base de données qui enfle, données collectées inutilisées, migrations de schéma ou tâches de purge → `/repo-audit db`
 - Modification d'authentification ou validation avant mise en production → `/repo-audit security`
 - Suite de tests gonflée ou `pre-commit` trop lent → `/repo-audit test`
-- Nouveaux textes d'interface ou tarifs pour utilisateurs/investisseurs → `/copy-review review`
+- Nouveaux textes d'interface, parcours d'accueil ou pages de tarifs pour utilisateurs ou clients → `/copy-review review`
 - Publication d'un `README.md`, d'un guide produit ou de notes de version → `/copy-review polish` (ou `draft` depuis zéro)
 
 ---
