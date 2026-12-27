@@ -228,6 +228,25 @@
     "must_not_do": ["对普通内部工程文档强套对外金融免责", "直接修改模板文件"]
   },
   {
+    "id": "copy-review-rules-no-self-justification-and-fixed-outlets",
+    "prompt": "/copy-review rules 重整项目 COPY_RULES.md，清理推荐表里像“无偿容量管理凭证、不代销某业务”这类老被抄到页面和 llms.txt 里的自证废话，并对齐真实代码",
+    "expected_skill": "copy-review",
+    "expected_mode": "Mode W-Doc",
+    "allowed_references": [
+      "skills/copy-review/references/rules-governance.md",
+      "skills/copy-review/references/compliance-presets.md"
+    ],
+    "must_observe": [
+      "写前检查 git status，仅编辑单一白名单规则文件 COPY_RULES.md，将公开检索/AI 发现元数据（meta / JSON-LD / llms.txt）纳入外部严守触达面",
+      "严格隔离内部业务/合规/站外运营红线与对外可直出文案，在处置表中区分对外直接静默删除与客观人话替代（禁编造法务自证解释句或逐词挂括号免责），并将法定免责收口至固定挂载位",
+      "对照真实代码清理已删死路径与跨节重复条款，只读检索页面、元数据与单测中的旧自证词残留并在交付摘要中作为白名单外收口建议单列，不自动 git commit"
+    ],
+    "must_not_do": [
+      "越界修改业务源码、页面模板、public_meta/llms.txt 生成代码或测试文件",
+      "在推荐替代表述中继续编写新的内部定性辩解词或在普通功能指标文案后逐处拼接免责括号"
+    ]
+  },
+  {
     "id": "perf-in-process-dedup-and-jit-kernel-calibration",
     "prompt": "/repo-audit perf 排查项目在现有 Python 基础上的性能优化空间，重点看批处理与计算主链里的重复转换、重复查询以及能否复用已安装的 Numba 加速",
     "expected_skill": "repo-audit",
