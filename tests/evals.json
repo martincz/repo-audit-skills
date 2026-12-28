@@ -79,12 +79,16 @@
   },
   {
     "id": "security-ssr-payload-entitlement-trimming",
-    "prompt": "/repo-audit security 检查工作台对免费版团队禁用高级分析面板与历史导出按钮时，SSR 首屏下发 JSON 和共享缓存是否有越界问题",
+    "prompt": "/repo-audit security 检查混合站点对访客和免费版团队禁用高级分析面板与邮件报表时，公开索引配置、SSR 首屏下发 JSON、共享缓存与通知推送是否有越界问题",
     "expected_skill": "repo-audit",
     "expected_mode": "Mode R",
     "allowed_references": ["skills/repo-audit/references/security-boundary.md"],
-    "must_observe": ["分别核对操作权限与可读数据范围", "追踪服务端查询、序列化、SSR/首屏内嵌 JSON 与后续接口是否按权限裁剪受限数据", "核查共享公共缓存与按主体裁剪边界不互相污染"],
-    "must_not_do": ["仅看前端按钮禁用或接口存在登录校验就放行", "生成可武器化利用载荷"]
+    "must_observe": [
+      "分别核对操作权限、可读数据投影与公私爬虫/索引暴露边界（robots/sitemap 与路由鉴权对齐及非公开/登录态视图 noindex）",
+      "追踪服务端查询、序列化、SSR/首屏内嵌 JSON、后续接口及异步外发邮件/推送通道是否按权限与通道敏感度裁剪受限字段",
+      "核查共享公共缓存与按主体裁剪边界不互相污染，区分未验权防枚举与已核验本人会话的到期/配额恢复指引"
+    ],
+    "must_not_do": ["仅看前端按钮禁用或接口存在登录校验就放行，或把已验权本人会话的套餐到期指引误判为账户枚举", "生成可武器化利用载荷"]
   },
   {
     "id": "ui-cross-page-stateful-interaction",
