@@ -142,7 +142,11 @@
     "expected_skill": "repo-audit",
     "expected_mode": "Mode R",
     "allowed_references": ["skills/repo-audit/references/test-and-gates.md"],
-    "must_observe": ["走存量减负与门禁优化分支", "覆盖静态体量慢因画像、五类冗余定性与高危契约等价映射", "区分测试用例瘦身与门禁选测调度"],
+    "must_observe": [
+      "走存量减负与门禁优化分支",
+      "覆盖静态体量慢因画像、五类冗余定性与高危契约等价映射",
+      "区分测试用例瘦身与门禁选测调度，核查门禁暂存快照/宿主环境隔离、未收口异步或参数化跳过假绿、非根锚定 exclude 误排除及新测选测覆盖"
+    ],
     "must_not_do": ["编造未实测的耗时或提速百分比", "删除高危权限或核心口径保护且无等价覆盖说明"]
   },
   {
