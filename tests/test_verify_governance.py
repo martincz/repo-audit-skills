@@ -137,6 +137,59 @@ class VerifyGovernanceTests(unittest.TestCase):
             self.assertEqual(glob_warn["warning_count"], 1, glob_warn)
             self.assertIn("looks like a glob pattern", glob_warn["warnings"][0])
 
+    def test_markdown_anchors_and_lexical_root_containment(self) -> None:
+        guide_md = (
+            "# 架构与 API 指南 (`v2`)\n\n"
+            "Setext Overview\n---------------\n\n"
+            "## Endpoint & Auth (`api_auth`) {#custom-auth}\n\n"
+            "### 重复小节\n\n"
+            "### 重复小节\n\n"
+            '<div id="manual-anchor"></div>\n\n'
+            "```markdown\n## Ignored Fence Heading\n```\n"
+        )
+        valid_agents = (
+            "# Root Guide\n\n"
+            "See [self](#root-guide), [title](docs/guide.md#架构与-api-指南-v2), "
+            "[setext](docs/guide.md#setext-overview), [gfm](docs/guide.md#endpoint--auth-api_auth), "
+            "[custom](docs/guide.md#custom-auth), [dup](docs/guide.md#重复小节-1), "
+            "[html](docs/guide.md#manual-anchor), and [lines](docs/guide.md#L1-L5).\n"
+        )
+        with tempfile.TemporaryDirectory() as outer_dir:
+            outer = pathlib.Path(outer_dir)
+            (outer / "outside.md").write_text("# Outside\n", encoding="utf-8")
+            ext_skill = outer / "shared-skill"
+            ext_skill.mkdir()
+            (ext_skill / "SKILL.md").write_text(
+                "---\nname: shared-skill\ndescription: Shared skill.\n---\n# Shared\n",
+                encoding="utf-8",
+            )
+            repo = outer / "repo"
+            (repo / "docs").mkdir(parents=True)
+            (repo / ".agents" / "skills").mkdir(parents=True)
+            (repo / ".agents" / "skills" / "shared-skill").symlink_to(ext_skill, target_is_directory=True)
+            (repo / "docs" / "guide.md").write_text(guide_md, encoding="utf-8")
+            (repo / "AGENTS.md").write_text(
+                valid_agents + "\nMounted [skill](.agents/skills/shared-skill/SKILL.md#shared).\n",
+                encoding="utf-8",
+            )
+
+            clean_rep = vg.run_validation(repo, paths=["AGENTS.md", "docs"])
+            self.assertEqual(clean_rep["error_count"], 0, clean_rep)
+            self.assertEqual(clean_rep["warning_count"], 0, clean_rep)
+
+            (repo / "AGENTS.md").write_text(
+                "# Root Guide\n\n"
+                "[bad-self](#missing-self) and [bad-cross](docs/guide.md#ignored-fence-heading) "
+                "and [escape](../outside.md)\n",
+                encoding="utf-8",
+            )
+            bad_rep = vg.run_validation(repo, paths=["AGENTS.md"])
+            self.assertEqual(bad_rep["error_count"], 1, bad_rep)
+            self.assertIn("escapes repository root", bad_rep["errors"][0])
+            self.assertEqual(bad_rep["warning_count"], 2, bad_rep)
+            self.assertTrue(any("#missing-self" in w for w in bad_rep["warnings"]), bad_rep)
+            self.assertTrue(any("#ignored-fence-heading" in w for w in bad_rep["warnings"]), bad_rep)
+
 
 if __name__ == "__main__":
     unittest.main()

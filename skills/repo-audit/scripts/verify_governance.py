@@ -26,15 +26,17 @@ Checks:
    subdirectories under --paths include all non-excluded Markdown files inside them, while the
    repository root retains default governance-doc discovery, and every requested --paths entry
    must match at least one supported target):
-   - Broken relative links after stripping 3+ backtick/tilde fenced code blocks and inline code
-     spans; supports inline links with balanced parens and optional titles, CommonMark angle-bracket
-     destinations (<path with spaces.md>), URL-encoded paths (%20), and reference-style link
-     definitions ([id]: dest).
+   - Broken relative links (including lexical '..' escapes outside --root) after stripping 3+
+     backtick/tilde fenced code blocks and inline code spans; supports inline links with balanced
+     parens and optional titles, CommonMark angle-bracket destinations (<path with spaces.md>),
+     URL-encoded paths (%20), and reference-style link definitions ([id]: dest).
+   - Markdown '#anchor' fragment warnings for same-file and cross-file Markdown targets (supporting
+     GFM heading slugs with duplicate '-N' suffixes, ATX/Setext headings, '{#custom-id}' heading
+     attributes, HTML 'id'/'name' anchors, and '#L10-L20' line anchors).
    - 1-hop reference topology warning when a Markdown file under <skill-dir>/references/
      links relatively to another file under <skill-dir>/references/.
-   - Scope note: renderer-specific '#anchors' and leading '/' (or Windows drive/UNC) routes
-     (before or after URL decoding) are outside generic relative-link checks and are intentionally
-     skipped.
+   - Scope note: leading '/' (or Windows drive/UNC) site/filesystem routes (before or after URL
+     decoding) are outside generic repository-relative link checks and are intentionally skipped.
 4. DESIGN.json (if present):
    - Strict RFC 8259 JSON syntax (rejecting non-standard NaN, Infinity, -Infinity), duplicate JSON
      object key detection with exact paths, root object check, missing-layer warning, dict type
@@ -46,11 +48,13 @@ Checks:
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import json
 import os
 import pathlib
 import re
 import sys
+import unicodedata
 import urllib.parse
 from typing import Any
 
@@ -111,6 +115,22 @@ FENCE_OPEN_RE = re.compile(r"^(?:[ \t]*>[ \t]?)*[ \t]*(?P<fence>`{3,}|~{3,})(?P<
 FENCE_CLOSE_RE = re.compile(r"^(?:[ \t]*>[ \t]?)*[ \t]*(?P<fence>`{3,}|~{3,})[ \t]*$")
 REF_DEF_LINE_RE = re.compile(r"^[ ]{0,3}\[(?P<label>[^\[\]\n]+)\]:[ \t]*(?P<rest>.*)$")
 WINDOWS_DRIVE_RE = re.compile(r"^[A-Za-z]:")
+ATX_HEADING_RE = re.compile(r"^[ ]{0,3}#{1,6}(?:[ \t]+(.*?))?(?:[ \t]+#+[ \t]*)?$")
+SETEXT_UNDERLINE_RE = re.compile(r"^[ ]{0,3}(?:={2,}|-{2,})[ \t]*$")
+SETEXT_DISQUALIFY_RE = re.compile(
+    r"^(?:[ ]{4,}|\t|[ ]{0,3}(?:[#>`~|]|[-*+][ \t]|\d+[.)][ \t]|<[A-Za-z/!]))"
+)
+CUSTOM_HEADING_ID_RE = re.compile(r"[ \t]*\{#([A-Za-z0-9_.:-]+)\}[ \t]*$")
+HTML_ID_ATTR_RE = re.compile(
+    r"""<[A-Za-z][A-Za-z0-9:-]*(?:\s+[^<>]*?)?\s+(?:id|name)\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"'=<>`]+))""",
+    re.IGNORECASE,
+)
+LINE_ANCHOR_RE = re.compile(r"^L\d+(?:C\d+)?(?:-L?\d+(?:C\d+)?)?$")
+INLINE_LINK_OR_IMG_RE = re.compile(r"!?\[([^\[\]]*)\]\([^)]*\)")
+UNDERSCORE_EMPH_RE = re.compile(
+    r"(?<!\\)(?:^|(?<=[\s(\[{]))_+([^_]+?)(?<!\\)_+(?=$|[\s)\]}.,;:!?])"
+)
+MARKDOWN_EXTENSIONS = {".md", ".markdown"}
 YAML_ANCHOR_NAME_RE = re.compile(r"^[^\s,\[\]{}]+$")
 YAML_ANCHOR_PREFIX_RE = re.compile(r"^&([^\s,\[\]{}]+)(?:[ \t]+(.*)|[ \t]*)$")
 ASCII_PUNCTUATION = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
@@ -1636,10 +1656,135 @@ def _strip_leading_frontmatter(text: str, is_skill_md: bool) -> str:
     return "".join(lines[end_idx + 1 :]) if parsed else text
 
 
+def _gfm_heading_slug(raw_heading: str) -> str:
+    """Compute a GitHub-Flavored Markdown heading slug across Unicode scripts."""
+    text = re.sub(r"<!--.*?-->", "", raw_heading)
+    for _ in range(3):
+        updated = INLINE_LINK_OR_IMG_RE.sub(r"\1", text)
+        if updated == text:
+            break
+        text = updated
+    text = re.sub(r"<[A-Za-z/!][^>]*>", "", text)
+    text = UNDERSCORE_EMPH_RE.sub(r"\1", text)
+    text = text.replace(r"\_", "_")
+    text = text.replace("`", "").replace("*", "").replace("~", "").strip().lower()
+    chars: list[str] = []
+    for ch in text:
+        if ch in ("-", "_"):
+            chars.append(ch)
+        elif ch in (" ", "\t"):
+            chars.append("-")
+        elif unicodedata.category(ch)[0] in ("L", "N", "M"):
+            chars.append(ch)
+    return "".join(chars)
+
+
+def _register_heading_slug(raw_heading: str, counts: Counter[str], anchors: set[str]) -> None:
+    heading = raw_heading.strip()
+    if not heading:
+        return
+    custom_match = CUSTOM_HEADING_ID_RE.search(heading)
+    slug_source = heading
+    if custom_match:
+        custom_id = custom_match.group(1).strip().lower()
+        if custom_id:
+            anchors.add(custom_id)
+            anchors.add(f"user-content-{custom_id}")
+        slug_source = heading[: custom_match.start()].strip()
+        raw_slug = _gfm_heading_slug(heading)
+        if raw_slug:
+            anchors.add(raw_slug)
+
+    base_slug = _gfm_heading_slug(slug_source)
+    if not base_slug:
+        return
+    occurrence = counts[base_slug]
+    counts[base_slug] += 1
+    final_slug = base_slug if occurrence == 0 else f"{base_slug}-{occurrence}"
+    anchors.add(final_slug)
+    anchors.add(f"user-content-{final_slug}")
+
+
+def _extract_markdown_anchors(
+    md_file: pathlib.Path,
+    anchor_cache: dict[pathlib.Path, set[str] | None],
+) -> set[str] | None:
+    cache_key = md_file.resolve()
+    if cache_key in anchor_cache:
+        return anchor_cache[cache_key]
+
+    try:
+        raw_text = md_file.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        anchor_cache[cache_key] = None
+        return None
+
+    body = _strip_leading_frontmatter(raw_text, is_skill_md=(md_file.name == "SKILL.md"))
+    no_fences = _strip_fenced_code_blocks(body)
+    no_code = _strip_inline_code_spans(no_fences)
+
+    anchors: set[str] = set()
+    for match in HTML_ID_ATTR_RE.finditer(no_code):
+        attr_val = next((g for g in match.groups() if g), "").strip()
+        if attr_val:
+            anchors.add(attr_val.lower())
+            anchors.add(urllib.parse.unquote(attr_val).strip().lower())
+
+    counts: Counter[str] = Counter()
+    prev_setext_candidate: str | None = None
+    for line in no_fences.splitlines():
+        atx = ATX_HEADING_RE.match(line)
+        if atx is not None:
+            prev_setext_candidate = None
+            _register_heading_slug(atx.group(1) or "", counts, anchors)
+            continue
+        if prev_setext_candidate is not None and SETEXT_UNDERLINE_RE.match(line):
+            _register_heading_slug(prev_setext_candidate, counts, anchors)
+            prev_setext_candidate = None
+            continue
+        stripped_line = line.strip()
+        if not stripped_line or SETEXT_DISQUALIFY_RE.match(line):
+            prev_setext_candidate = None
+        else:
+            prev_setext_candidate = (
+                f"{prev_setext_candidate} {stripped_line}" if prev_setext_candidate else stripped_line
+            )
+
+    anchor_cache[cache_key] = anchors
+    return anchors
+
+
+def _validate_markdown_fragment(
+    rel: pathlib.Path,
+    stripped_target: str,
+    fragment: str,
+    target_file: pathlib.Path,
+    target_label: str,
+    anchor_cache: dict[pathlib.Path, set[str] | None],
+    warnings: list[str],
+) -> None:
+    if not fragment or not target_file.is_file() or target_file.suffix.lower() not in MARKDOWN_EXTENSIONS:
+        return
+    if "$" in fragment or "<" in fragment or ">" in fragment:
+        return
+    decoded_frag = urllib.parse.unquote(fragment).strip()
+    if not decoded_frag:
+        return
+    if LINE_ANCHOR_RE.fullmatch(decoded_frag) or decoded_frag.lower() in ("top", "readme"):
+        return
+    valid_anchors = _extract_markdown_anchors(target_file, anchor_cache)
+    if valid_anchors is not None and decoded_frag.lower() not in valid_anchors:
+        warnings.append(
+            f"{rel}: Relative link '{stripped_target}' references missing heading/HTML anchor "
+            f"'#{decoded_frag}' in '{target_label}'"
+        )
+
+
 def check_markdown_links(
     md_path: pathlib.Path,
     root: pathlib.Path,
     refs_dir: pathlib.Path | None = None,
+    anchor_cache: dict[pathlib.Path, set[str] | None] | None = None,
 ) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -1653,17 +1798,33 @@ def check_markdown_links(
     scan_text = _strip_leading_frontmatter(text, is_skill_md=(md_path.name == "SKILL.md"))
     md_resolved = md_path.resolve()
     refs_resolved = refs_dir.resolve() if refs_dir is not None else None
+    anchor_store: dict[pathlib.Path, set[str] | None] = (
+        anchor_cache if anchor_cache is not None else {}
+    )
+    lexical_base = (root / rel).parent
 
     for raw_target in _extract_markdown_links(scan_text):
         stripped_target = raw_target.strip()
         if not stripped_target:
             continue
         lower_target = stripped_target.lower()
-        if lower_target.startswith(EXTERNAL_SCHEMES) or stripped_target.startswith("#"):
+        if lower_target.startswith(EXTERNAL_SCHEMES):
             continue
 
-        target_part = stripped_target.split("#", 1)[0].split("?", 1)[0].strip()
+        path_and_query, has_hash, raw_fragment = stripped_target.partition("#")
+        target_part = path_and_query.split("?", 1)[0].strip()
+        fragment = raw_fragment.strip()
+
         if not target_part:
+            if not has_hash or not fragment:
+                continue
+            decoded_frag_only = urllib.parse.unquote(fragment)
+            if "\x00" in fragment or "\x00" in decoded_frag_only:
+                errors.append(f"{rel}: Broken relative link '{stripped_target}' (contains NUL byte)")
+                continue
+            _validate_markdown_fragment(
+                rel, stripped_target, fragment, md_path, str(rel), anchor_store, warnings
+            )
             continue
 
         # Skip template/variable placeholders ($VAR, ${VAR}, embedded <...>).
@@ -1673,9 +1834,15 @@ def check_markdown_links(
             continue
 
         decoded_target = urllib.parse.unquote(target_part)
+        decoded_fragment = urllib.parse.unquote(fragment)
 
         # Reject NUL bytes (raw or URL-decoded %00) before any filesystem probe.
-        if "\x00" in target_part or "\x00" in decoded_target:
+        if (
+            "\x00" in target_part
+            or "\x00" in decoded_target
+            or "\x00" in fragment
+            or "\x00" in decoded_fragment
+        ):
             errors.append(f"{rel}: Broken relative link '{stripped_target}' (contains NUL byte)")
             continue
 
@@ -1684,12 +1851,26 @@ def check_markdown_links(
         if _is_root_or_drive_path(target_part) or _is_root_or_drive_path(decoded_target):
             continue
 
+        lexical_target = pathlib.Path(os.path.normpath(lexical_base / decoded_target))
+        if not _is_within(lexical_target, root):
+            errors.append(
+                f"{rel}: Broken relative link '{stripped_target}' (escapes repository root '{root}')"
+            )
+            continue
+
         try:
             resolved = (md_path.parent / decoded_target).resolve()
             exists = resolved.exists()
             if not exists and decoded_target != target_part:
+                fallback_lexical = pathlib.Path(os.path.normpath(lexical_base / target_part))
+                if not _is_within(fallback_lexical, root):
+                    errors.append(
+                        f"{rel}: Broken relative link '{stripped_target}' (escapes repository root '{root}')"
+                    )
+                    continue
                 fallback = (md_path.parent / target_part).resolve()
                 if fallback.exists():
+                    lexical_target = fallback_lexical
                     resolved = fallback
                     exists = True
         except (OSError, ValueError):
@@ -1704,6 +1885,17 @@ def check_markdown_links(
             warnings.append(
                 f"{rel}: Reference file links relatively to another file inside references/ "
                 f"('{stripped_target}'); prefer flat 1-hop SKILL.md -> references/*.md topology"
+            )
+
+        if has_hash and fragment:
+            _validate_markdown_fragment(
+                rel,
+                stripped_target,
+                fragment,
+                resolved,
+                str(lexical_target.relative_to(root)),
+                anchor_store,
+                warnings,
             )
 
     return errors, warnings
@@ -2079,6 +2271,7 @@ def run_validation(
     unreadable_skills: set[pathlib.Path] = set()
     checked_sidecars_set: set[pathlib.Path] = set()
     matched_files: set[pathlib.Path] = set()
+    anchor_cache: dict[pathlib.Path, set[str] | None] = {}
 
     for path in discovered_files:
         rel = path.relative_to(root)
@@ -2120,7 +2313,9 @@ def run_validation(
                 checked_docs.append(str(rel))
                 if path not in unreadable_skills:
                     refs_dir = _find_enclosing_refs_dir(path, skill_dirs)
-                    e, w = check_markdown_links(path, root, refs_dir=refs_dir)
+                    e, w = check_markdown_links(
+                        path, root, refs_dir=refs_dir, anchor_cache=anchor_cache
+                    )
                     errors.extend(e)
                     warnings.extend(w)
 
