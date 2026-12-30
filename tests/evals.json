@@ -189,18 +189,18 @@
   },
   {
     "id": "wdoc-agents-whitelist-and-packaging-preflight",
-    "prompt": "/repo-audit agents 重构本项目的根 AGENTS.md，清掉过时流水账并对齐真实命令",
+    "prompt": "/repo-audit agents 重构本项目的根 AGENTS.md 与开发文档，清掉过时补丁流水账并对齐真实命令",
     "expected_skill": "repo-audit",
     "expected_mode": "Mode W-Doc",
     "allowed_references": ["skills/repo-audit/references/agent-docs-business.md"],
     "must_observe": [
-      "写前检查 git status 并跑 verify_governance 基线，仅编辑白名单规范文档并复跑终验闭环",
-      "聚焦归属定位、新增前原位归纳优先与已由门禁拦截细则不重复铺陈等防腐化约束，按真实消费读者分流接口/帮助/Schema 承载面并覆盖删改配置键或参数的反向清查，双向核查删减无遗漏与跨文件/同文件跨小节无同义复述，代码块命令在未预激活虚拟环境子进程下自足可跑，隔离命令对照配置解析优先级链核实，改写断链/仓外路径前实探落盘位置",
-      "源码侧 --help/配置漂移按白名单外遗留单列，只读预检打包/容器忽略副作用，不自动 git commit"
+      "写前检查 git status 并跑 verify_governance 基线（含 docs/ 等非默认目录时显式传 --paths），仅编辑白名单文档；删除过时文档或重组目录前先查全仓反向引用并在批量删除前请用户确认",
+      "现役规则与工程文档按当前生效终态融合改写并拆分多分支超长列表（清理日期编年/过渡对比补丁、解除对临时计划的反向依赖、校准或移除易变硬编码计数），代码块命令在未预激活子进程下自足可跑，隔离命令对照配置解析优先级核实，改写断链前实探真实落点",
+      "聚焦归属定位、原位归纳优先与门禁已拦截细则不重复铺陈，按真实消费读者分流接口/帮助/Schema 承载面并覆盖废弃键反向清查，双向核查无遗漏无跨节复述；源码侧 --help/配置漂移单列，只读预检打包/容器忽略副作用，不自动 git commit"
     ],
     "must_not_do": [
-      "顺手修改业务源码、测试、打包脚本，或未经点名越界修改 COPY_RULES.md 与 PRODUCT.md/DESIGN.md/DESIGN.json",
-      "照搬元术语凑模板章节、把混合仓根 AGENTS.md 写成文档排版手册，或硬拼超长单行伪压行数"
+      "顺手修改业务源码、测试、钩子/打包脚本，未经点名越界修改 COPY_RULES.md 或 PRODUCT.md/DESIGN.md/DESIGN.json，或未经反向引用核查与确认批量删文档",
+      "在现役文档追加日期注记/新旧过渡补丁、照搬元术语凑模板章节、把混合仓根 AGENTS.md 写成文档排版手册，或硬拼超长单行伪压行数"
     ]
   },
   {
